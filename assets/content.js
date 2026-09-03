@@ -132,7 +132,7 @@ const portfolioContent = {
     {
       role: l("Research Assistant — SafEye", "Bolsista de Iniciação Científica — SafEye"),
       company: "iTec FURG",
-      period: l("January 2023 — October 2025", "Janeiro 2023 — Outubro 2025"),
+      period: l("January 2024 — October 2025", "Janeiro 2024 — Outubro 2025"),
       image: {
         src: "assets/images/safeye.gif",
         alt: l("SafEye project preview", "Prévia do projeto SafEye"),
