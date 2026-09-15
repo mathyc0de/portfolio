@@ -119,13 +119,48 @@ const portfolioContent = {
       period: l("May 2026 — Present", "Maio 2026 — Presente"),
       image: null,
       summary: l(
-        "Research assistant studying computer vision applications for fishery video monitoring systems.",
-        "Atuo, no momento, estudando aplicações de visão computacional para sistemas de videomonitoramento da pesca."
+        "Developing a modular computer vision pipeline that turns fishery operation videos into structured per-individual data — detection, tracking, frame selection, species classification, and temporal aggregation.",
+        "Desenvolvendo uma pipeline modular de visão computacional que transforma vídeos de operações pesqueiras em dados estruturados por indivíduo — detecção, rastreamento, seleção de quadros, classificação de espécies e agregação temporal."
       ),
       highlights: [
         l(
-          "Studying computer vision applications related to fishery video monitoring systems for future implementation.",
-          "Estudo de aplicações de visão computacional relacionadas a sistemas de videomonitoramento da pesca para implementação futura."
+          "Proposed and presented a modular architecture (MPU 2026) separating detection, tracking, and classification so each stage can be evaluated or swapped independently.",
+          "Propôs e apresentou uma arquitetura modular (MPU 2026) que separa detecção, rastreamento e classificação, permitindo avaliar ou substituir cada etapa de forma independente."
+        ),
+        l(
+          "Building the pipeline on FishNet with YOLO26 for fish detection and ByteTrack for persistent individual tracking across frames.",
+          "Construindo a pipeline sobre o FishNet, com YOLO26 para detecção de peixes e ByteTrack para rastreamento persistente de indivíduos entre quadros."
+        ),
+        l(
+          "Designing species classification with CNN/ViT candidates (EfficientNet, ConvNeXt, Vision Transformer) and temporal aggregation (majority vote / weighted probabilities) for more stable per-specimen decisions.",
+          "Projetando classificação de espécies com candidatos CNN/ViT (EfficientNet, ConvNeXt, Vision Transformer) e agregação temporal (votação majoritária / probabilidades ponderadas) para decisões mais estáveis por espécime."
+        ),
+      ],
+    },
+    {
+      role: l(
+        "Volunteer Researcher — Quantum C3",
+        "Pesquisador Voluntário — Quantum C3"
+      ),
+      company: l("Quantum C3 Research Group — FURG", "Grupo de Pesquisa Quantum C3 — FURG"),
+      period: l("2026 — Present", "2026 — Presente"),
+      image: null,
+      summary: l(
+        "Volunteer in a quantum machine learning research group, investigating how classical neural networks can be optimized in the quantum domain and then reconstructed for conventional inference.",
+        "Voluntário em um grupo de pesquisa em quantum machine learning, investigando como redes neurais clássicas podem ser otimizadas no domínio quântico e depois reconstruídas para inferência convencional."
+      ),
+      highlights: [
+        l(
+          "Proposed a quantum-training / classical-inference architecture (MPU 2026): classical NN → quantum representation → optimization → optimized classical NN.",
+          "Propôs uma arquitetura de treinamento quântico com inferência clássica (MPU 2026): NN clássica → representação quântica → otimização → NN clássica otimizada."
+        ),
+        l(
+          "Focusing on reversible classical↔quantum parameter transforms and comparing quantum/hybrid optimizers against classical baselines (e.g. Adam, SGD) under controlled conditions.",
+          "Foco em transformações reversíveis de parâmetros clássico↔quântico e comparação de otimizadores quânticos/híbridos com baselines clássicas (ex.: Adam, SGD) sob condições controladas."
+        ),
+        l(
+          "Studying whether temporary use of the quantum domain can improve convergence or final model quality without requiring quantum hardware at inference time.",
+          "Estudando se o uso temporário do domínio quântico pode melhorar convergência ou qualidade final do modelo sem exigir hardware quântico na inferência."
         ),
       ],
     },
@@ -239,7 +274,9 @@ const portfolioContent = {
         "PyTorch",
         "TensorFlow",
         l("Computer Vision", "Visão Computacional"),
+        "Object Detection & Tracking",
         "Deep Learning",
+        l("Quantum Machine Learning", "Quantum Machine Learning"),
         "Classic ML Algorithms",
       ],
     },
