@@ -112,6 +112,33 @@ const portfolioContent = {
   experiences: [
     {
       role: l(
+        "Research Assistant — SophIA",
+        "Bolsista de Iniciação Científica — SophIA"
+      ),
+      company: "iTec FURG",
+      period: l("October 2026 — Present", "Outubro 2026 — Presente"),
+      image: null,
+      summary: l(
+        "Developing backend microservices for an AI-assisted medical education platform in which professors generate simulated clinical cases with AI and deliver them to students, with AI-assisted feedback on case resolution.",
+        "Desenvolvendo microsserviços de back-end para uma plataforma de educação médica assistida por IA, na qual professores geram casos clínicos simulados com IA e os entregam aos estudantes, com feedback assistido por IA na resolução dos casos."
+      ),
+      highlights: [
+        l(
+          "Building those services in NestJS and integrating LLM agents, exposed through an LLM gateway, with distinct Student and Professor user types.",
+          "Construindo esses serviços em NestJS e integrando agentes de LLM, expostos por um LLM gateway, aos tipos de usuário Estudante e Professor."
+        ),
+        l(
+          "Connecting agent access through OpenRouter so each user type can call the agents used for case generation and resolution feedback.",
+          "Conectando o acesso aos agentes via OpenRouter para que cada tipo de usuário possa chamar os agentes usados na geração de casos e no feedback de resolução."
+        ),
+        l(
+          "Persisting platform data in MongoDB as the data store for the NestJS services.",
+          "Persistindo os dados da plataforma em MongoDB como armazenamento dos serviços NestJS."
+        ),
+      ],
+    },
+    {
+      role: l(
         "Research Assistant — Fishery Video Monitoring",
         "Bolsista de Iniciação Científica — Videomonitoramento da Pesca"
       ),
