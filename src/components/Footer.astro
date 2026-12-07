@@ -1,0 +1,53 @@
+---
+import Icon from "./Icon.astro";
+import { person, ui, t, type Lang } from "../data/content";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container inner">
+    <p>© {year} {person.name}</p>
+    <p class="built">{t(ui.builtWith, lang)}</p>
+    <a href="#top" class="top">
+      {t(ui.backToTop, lang)}
+      <Icon name="arrow-up-right" class="icon" />
+    </a>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--border);
+    padding-block: 28px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+  }
+  .top {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+  }
+  .top:hover {
+    color: var(--accent);
+  }
+  .top :global(.icon) {
+    width: 14px;
+    height: 14px;
+    transform: rotate(-45deg);
+  }
+</style>

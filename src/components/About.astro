@@ -1,0 +1,115 @@
+---
+import SectionHead from "./SectionHead.astro";
+import { about, person, sections, tracks, t, type Lang } from "../data/content";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = sections.about;
+const facts = [
+  ...about.facts,
+  ...(person.education ? [{ label: { en: "Education", pt: "Formação" }, value: person.education }] : []),
+  ...(person.location ? [{ label: { en: "Based in", pt: "Localização" }, value: person.location }] : []),
+];
+---
+
+<section class="section" id="about" aria-labelledby="about-title">
+  <div class="container">
+    <SectionHead id="about" index={s.index} label={t(s.title, lang)} />
+    <div class="layout">
+      <div class="prose reveal">
+        {about.paragraphs.map((p) => <p set:html={t(p, lang)} />)}
+      </div>
+
+      <aside class="side reveal" style="--i:1">
+        <dl class="facts">
+          {
+            facts.map((f) => (
+              <div class="fact">
+                <dt class="meta">{t(f.label, lang)}</dt>
+                <dd>{t(f.value, lang)}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <div class="focus detect">
+          <p class="meta">{lang === "en" ? "Tracks across this page" : "Trilhas nesta página"}</p>
+          <ul role="list">
+            {
+              tracks.map((tr) => (
+                <li>
+                  <a href={tr.href} class="track" data-track={tr.id}>
+                    <span class="tid">{tr.id}</span> {t(tr.label, lang)}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(32px, 6vw, 80px);
+    align-items: start;
+  }
+  .prose {
+    display: grid;
+    gap: 18px;
+    font-size: var(--fs-lead);
+    line-height: 1.6;
+    max-width: 64ch;
+  }
+  .prose p {
+    color: var(--muted);
+  }
+  .prose p:first-child {
+    color: var(--text);
+  }
+  .prose :global(strong) {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .facts {
+    display: grid;
+    border-top: 1px solid var(--border);
+  }
+  .fact {
+    display: grid;
+    gap: 4px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .fact dd {
+    margin: 0;
+  }
+  .focus {
+    --detect-fill: var(--surface);
+    margin-top: 24px;
+    padding: 18px 20px 20px;
+    border: 1px solid var(--border);
+  }
+  .focus ul {
+    display: grid;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .focus a {
+    text-decoration: none;
+  }
+  .focus a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  @media (max-width: 860px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

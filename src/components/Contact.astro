@@ -1,0 +1,171 @@
+---
+import SectionHead from "./SectionHead.astro";
+import Icon from "./Icon.astro";
+import { contact, hero, person, sections, ui, t, type Lang } from "../data/content";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = sections.contact;
+
+type Row = { icon: "mail" | "file" | "linkedin" | "github" | "kaggle"; name: string; label: string; href: string; external: boolean };
+const rows: Row[] = [
+  ...(person.email
+    ? [{ icon: "mail" as const, name: t(contact.email, lang), label: person.email, href: `mailto:${person.email}`, external: false }]
+    : []),
+  ...(person.cvUrl
+    ? [{ icon: "file" as const, name: t(hero.cv, lang), label: "PDF", href: t(person.cvUrl, lang), external: true }]
+    : []),
+  { icon: "linkedin", name: "LinkedIn", label: person.links.linkedin.label, href: person.links.linkedin.href, external: true },
+  { icon: "github", name: "GitHub", label: person.links.github.label, href: person.links.github.href, external: true },
+  { icon: "kaggle", name: "Kaggle", label: person.links.kaggle.label, href: person.links.kaggle.href, external: true },
+];
+---
+
+<section class="section contact" id="contact" aria-labelledby="contact-title">
+  <svg class="loss" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path d="M0 8 C 120 10, 180 60, 300 74 S 520 92, 700 100 S 1000 106, 1200 108" />
+  </svg>
+  <div class="container">
+    <SectionHead id="contact" index={s.index} label={t(s.title, lang)} title={t(contact.heading, lang)} />
+    <div class="layout">
+      <p class="body reveal">
+        <span class="pulse" aria-hidden="true"></span>
+        {t(person.email ? contact.bodyWithEmail : contact.body, lang)}
+      </p>
+      <ul class="rows reveal" role="list" style="--i:1">
+        {
+          rows.map((r) => (
+            <li>
+              <a class="row" href={r.href} {...(r.external ? { target: "_blank", rel: "noopener" } : {})}>
+                <Icon name={r.icon} class="icon row-icon" />
+                <span class="row-name">{r.name}</span>
+                <span class="row-label">{r.label}</span>
+                <Icon name="arrow-up-right" class="icon row-arrow" />
+                {r.external && <span class="sr-only">{t(ui.newTab, lang)}</span>}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    overflow: hidden;
+  }
+  .loss {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 120px;
+    pointer-events: none;
+  }
+  .loss path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.25;
+    opacity: 0.35;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 4 6;
+  }
+  .contact :global(.section-title) {
+    font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4.25rem);
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(32px, 6vw, 80px);
+    align-items: start;
+  }
+  .body {
+    font-size: var(--fs-lead);
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 44ch;
+  }
+  .pulse {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    vertical-align: 0.1em;
+  }
+  .rows {
+    border-top: 1px solid var(--border);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 9rem) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 4px;
+    border-bottom: 1px solid var(--border);
+    text-decoration: none;
+    transition:
+      background-color 180ms var(--ease-out),
+      padding 220ms var(--ease-out);
+  }
+  .row:hover,
+  .row:focus-visible {
+    background: var(--surface);
+    padding-inline: 14px;
+  }
+  .row-icon {
+    width: 20px;
+    height: 20px;
+    color: var(--muted);
+  }
+  .row-name {
+    font-weight: 600;
+    font-size: 1.0625rem;
+  }
+  .row-label {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .row-arrow {
+    color: var(--muted);
+    transition:
+      transform 200ms var(--ease-out),
+      color 160ms var(--ease-out);
+  }
+  .row:hover .row-arrow,
+  .row:hover .row-icon {
+    color: var(--accent);
+  }
+  .row:hover .row-arrow {
+    transform: translate(2px, -2px);
+  }
+  @media (max-width: 860px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 520px) {
+    .row {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      row-gap: 2px;
+    }
+    .row-label {
+      grid-column: 2;
+      grid-row: 2;
+    }
+    .row-arrow {
+      grid-row: 1 / span 2;
+      grid-column: 3;
+    }
+  }
+</style>

@@ -1,0 +1,369 @@
+---
+import safeyePoster from "../assets/images/safeye-poster.png";
+import SectionHead from "./SectionHead.astro";
+import Icon from "./Icon.astro";
+import { experience, sections, tracks, ui, t, type Lang } from "../data/content";
+import { withBase } from "../lib/paths";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = sections.experience;
+const trackLabel = (id: string) => t(tracks.find((tr) => tr.id === id)!.short, lang);
+---
+
+<section class="section" id="experience" aria-labelledby="experience-title">
+  <div class="container">
+    <SectionHead id="experience" index={s.index} label={t(s.title, lang)} lead={t(s.lead, lang)} />
+
+    <ol class="timeline" role="list">
+      {
+        experience.map((exp, i) => (
+          <li class="item reveal" id={exp.id} style={`--i:${i}`}>
+            <div class="rail">
+              <p class="period meta">{t(exp.period, lang)}</p>
+              <p class="org">{t(exp.org, lang)}</p>
+              <div class="badges">
+                {exp.current && (
+                  <span class="badge-current">
+                    <span class="badge-dot" aria-hidden="true" />
+                    {t(ui.current, lang)}
+                  </span>
+                )}
+              </div>
+              <ul class="rail-tracks" role="list">
+                {exp.tracks.map((id) => (
+                  <li class="track" data-track={id}>
+                    <span class="tid">{id}</span> {trackLabel(id)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <article class={`card detect${exp.volunteer ? " is-light" : ""}`} aria-labelledby={`${exp.id}-h`}>
+              <p class="type meta">{t(exp.type, lang)}</p>
+              <h3 id={`${exp.id}-h`} class="role">
+                <span class="project">{t(exp.project, lang)}</span>
+                <span class="role-title">{t(exp.role, lang)}</span>
+              </h3>
+              <p class="summary">{t(exp.summary, lang)}</p>
+
+              {exp.pipeline && (
+                <div class="pipeline" data-pipeline>
+                  <p class="meta pipeline-label">{t(ui.pipeline, lang)}</p>
+                  <ol role="list" style={`--n:${exp.pipeline.length}`}>
+                    {exp.pipeline.map((stage, si) => (
+                      <li style={`--si:${si}`}>
+                        <span class="stage">{t(stage, lang)}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+
+              <ul class="bullets" role="list">
+                {exp.bullets.map((b) => (
+                  <li>{t(b, lang)}</li>
+                ))}
+              </ul>
+
+              {exp.media && (
+                <div class="media">
+                  <video
+                    class="media-video"
+                    muted
+                    loop
+                    playsinline
+                    preload="none"
+                    poster={safeyePoster.src}
+                    width={safeyePoster.width}
+                    height={safeyePoster.height}
+                    aria-label={t(exp.media.alt, lang)}
+                    data-autoplay
+                  >
+                    <source src={withBase(exp.media.video)} type="video/mp4" />
+                  </video>
+                </div>
+              )}
+
+              <ul class="chips tags" role="list">
+                {exp.tags.map((tag) => (
+                  <li class="chip">{tag}</li>
+                ))}
+              </ul>
+            </article>
+          </li>
+        ))
+      }
+    </ol>
+
+    <a class="link-arrow next" href="#projects">
+      {lang === "en" ? "See projects" : "Ver projetos"}
+      <Icon name="arrow-down" class="icon" />
+    </a>
+  </div>
+</section>
+
+<style>
+  .timeline {
+    display: grid;
+    gap: 20px;
+  }
+  .item {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: 24px clamp(24px, 4vw, 48px);
+    scroll-margin-top: calc(var(--nav-h) + 24px);
+  }
+  .rail {
+    position: relative;
+    padding-top: 26px;
+    padding-left: 20px;
+    border-left: 1px solid var(--border);
+  }
+  .rail::before {
+    content: "";
+    position: absolute;
+    left: -4px;
+    top: 30px;
+    width: 7px;
+    height: 7px;
+    background: var(--bg);
+    border: 1.5px solid var(--accent);
+  }
+  .period {
+    color: var(--text);
+  }
+  .org {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .badges:empty {
+    display: none;
+  }
+  .badges {
+    margin-top: 12px;
+  }
+  .badge-current {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 8px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--secondary);
+    border: 1px solid color-mix(in oklab, var(--secondary), transparent 55%);
+    border-radius: var(--radius);
+  }
+  .badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--secondary);
+  }
+  .rail-tracks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin-top: 14px;
+  }
+
+  .card {
+    --detect-fill: var(--surface);
+    padding: clamp(22px, 3vw, 32px);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .card.is-light {
+    --detect-fill: color-mix(in oklab, var(--surface), var(--bg) 50%);
+  }
+  .type {
+    margin-bottom: 10px;
+  }
+  .role {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    font-size: var(--fs-h3);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  .role-title {
+    color: var(--muted);
+    font-weight: 450;
+    font-size: 0.9em;
+  }
+  .summary {
+    margin-top: 10px;
+    color: var(--text);
+    max-width: 68ch;
+  }
+  .bullets {
+    display: grid;
+    gap: 10px;
+    margin-top: 18px;
+    max-width: 72ch;
+  }
+  .bullets li {
+    position: relative;
+    padding-left: 20px;
+    color: var(--muted);
+  }
+  .bullets li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.68em;
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    opacity: 0.85;
+  }
+  .tags {
+    margin-top: 20px;
+  }
+
+  /* Pipeline strip: real stages; each lights up in turn while in view. */
+  .pipeline {
+    margin-top: 20px;
+    padding: 14px 16px 16px;
+    background: var(--raised);
+    border-radius: var(--radius);
+  }
+  .pipeline-label {
+    margin-bottom: 10px;
+  }
+  .pipeline ol {
+    --step: 0.9s;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 0;
+  }
+  .pipeline li {
+    display: flex;
+    align-items: center;
+  }
+  .pipeline li + li::before {
+    content: "";
+    width: 22px;
+    height: 1px;
+    margin-inline: 4px;
+    background: var(--border-strong);
+    mask: linear-gradient(90deg, #000 70%, transparent 70%) 0 0 / 6px 1px repeat-x;
+  }
+  .stage {
+    display: inline-block;
+    padding: 5px 9px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  :global(.js) .pipeline.in .stage {
+    animation: lit calc(var(--step) * var(--n)) linear infinite;
+    animation-delay: calc(var(--step) * var(--si));
+  }
+  @keyframes lit {
+    0% {
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent) inset;
+    }
+    18%,
+    100% {
+      border-color: var(--border);
+      color: var(--text);
+      box-shadow: none;
+    }
+  }
+
+  .media {
+    margin-top: 20px;
+    max-width: 420px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--raised);
+  }
+  .media-video {
+    width: 100%;
+    aspect-ratio: 502 / 302;
+    object-fit: cover;
+  }
+
+  .next {
+    margin-top: 36px;
+  }
+
+  @media (max-width: 860px) {
+    .item {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .rail {
+      padding-top: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 14px;
+    }
+    .rail::before {
+      top: 5px;
+    }
+    .org,
+    .badges,
+    .rail-tracks {
+      margin-top: 0;
+    }
+  }
+  @media (max-width: 560px) {
+    .pipeline ol {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+    }
+    .pipeline li {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .pipeline li + li::before {
+      width: 1px;
+      height: 12px;
+      margin: 2px 0 2px 14px;
+      mask: none;
+    }
+  }
+</style>
+
+<script>
+  // Pipelines animate only while visible; SafEye demo plays only when in view
+  // and when the user hasn't asked for reduced motion.
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        const el = e.target as HTMLElement;
+        if (el.matches("[data-pipeline]")) {
+          el.classList.toggle("in", e.isIntersecting && !reduce);
+        } else if (el instanceof HTMLVideoElement && !reduce) {
+          if (e.isIntersecting) el.play().catch(() => {});
+          else el.pause();
+        }
+      }
+    },
+    { threshold: 0.35 }
+  );
+  document.querySelectorAll("[data-pipeline], video[data-autoplay]").forEach((el) => io.observe(el));
+</script>

@@ -1,0 +1,276 @@
+---
+/**
+ * Signature element: an embedding point cloud with four tracked clusters
+ * (one per focus area) next to the profile photo framed as a detection.
+ * Generated at build time from a seeded PRNG, so the first paint is complete
+ * without JS. Motion is CSS only; legend highlighting uses :has().
+ */
+import { Image } from "astro:assets";
+import profile from "../assets/images/profile.jpeg";
+import { tracks, ui, t, type Lang, type TrackId } from "../data/content";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const W = 480;
+const H = 400;
+
+function mulberry32(seed: number) {
+  return () => {
+    seed |= 0;
+    seed = (seed + 0x6d2b79f5) | 0;
+    let r = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rand = mulberry32(20261207);
+const gauss = () => {
+  const u = 1 - rand();
+  const v = rand();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+};
+const r1 = (n: number) => Math.round(n * 10) / 10;
+
+// Photo detection box (viewBox units).
+const photo = { x: 24, y: 40, w: 176, h: 222 };
+
+const clusterSpec: { id: TrackId; cx: number; cy: number; sx: number; sy: number; n: number; dur: number; ax: number; ay: number }[] = [
+  { id: "T01", cx: 338, cy: 100, sx: 44, sy: 30, n: 22, dur: 19, ax: 7, ay: 5 },
+  { id: "T02", cx: 410, cy: 226, sx: 30, sy: 40, n: 20, dur: 23, ax: -6, ay: 8 },
+  { id: "T03", cx: 282, cy: 318, sx: 46, sy: 26, n: 24, dur: 17, ax: 8, ay: -5 },
+  { id: "T04", cx: 112, cy: 330, sx: 40, sy: 24, n: 18, dur: 21, ax: -7, ay: -6 },
+];
+
+const clusters = clusterSpec.map((c) => {
+  const pts = Array.from({ length: c.n }, () => ({
+    x: r1(c.cx + gauss() * c.sx * 0.55),
+    y: r1(c.cy + gauss() * c.sy * 0.55),
+    r: r1(1.5 + rand() * 1.6),
+  }));
+  for (const p of pts) {
+    p.x = Math.min(W - 22, Math.max(22, p.x));
+    p.y = Math.min(H - 16, Math.max(30, p.y));
+  }
+  const pad = 10;
+  const minX = Math.min(...pts.map((p) => p.x)) - pad;
+  const maxX = Math.max(...pts.map((p) => p.x)) + pad;
+  const minY = Math.min(...pts.map((p) => p.y)) - pad;
+  const maxY = Math.max(...pts.map((p) => p.y)) + pad;
+  const track = tracks.find((tr) => tr.id === c.id)!;
+  return { ...c, pts, box: { x: r1(minX), y: r1(minY), w: r1(maxX - minX), h: r1(maxY - minY) }, label: `${c.id} ${t(track.short, lang).toUpperCase()}` };
+});
+
+// Background "noise" points, kept away from the photo box.
+const noise: { x: number; y: number }[] = [];
+while (noise.length < 34) {
+  const x = r1(12 + rand() * (W - 24));
+  const y = r1(12 + rand() * (H - 24));
+  if (x > photo.x - 8 && x < photo.x + photo.w + 8 && y > photo.y - 22 && y < photo.y + photo.h + 8) continue;
+  noise.push({ x, y });
+}
+
+/** Corner-bracket path for a box. */
+const brackets = (x: number, y: number, w: number, h: number, len = 9) =>
+  [
+    `M${x} ${y + len}V${y}H${x + len}`,
+    `M${x + w - len} ${y}H${x + w}V${y + len}`,
+    `M${x + w} ${y + h - len}V${y + h}H${x + w - len}`,
+    `M${x + len} ${y + h}H${x}V${y + h - len}`,
+  ].join("");
+
+const pct = (v: number, of: number) => `${(v / of) * 100}%`;
+---
+
+<figure class="panel" aria-labelledby="panel-desc">
+  <p id="panel-desc" class="sr-only">{t(ui.panelLabel, lang)}</p>
+  <div class="stage">
+    <svg class="cloud" viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id="pgrid" width="24" height="24" patternUnits="userSpaceOnUse">
+          <path d="M24 0H0V24" fill="none" stroke="var(--grid-line)" stroke-width="1" />
+        </pattern>
+      </defs>
+      <rect width={W} height={H} fill="url(#pgrid)" />
+      <g class="noise">
+        {noise.map((p) => <circle cx={p.x} cy={p.y} r="1.2" />)}
+      </g>
+
+      <!-- Photo detection frame (photo itself is an HTML image overlay). -->
+      <g class="photo-box">
+        <path d={brackets(photo.x, photo.y, photo.w, photo.h, 14)} />
+        <text x={photo.x} y={photo.y - 8}>MATHEUS · ID 00</text>
+      </g>
+
+      {clusters.map((c) => (
+        <g class="cluster" data-track={c.id} style={`--dur:${c.dur}s;--ax:${c.ax}px;--ay:${c.ay}px`}>
+          <rect class="box-fill" x={c.box.x} y={c.box.y} width={c.box.w} height={c.box.h} />
+          <path class="box" d={brackets(c.box.x, c.box.y, c.box.w, c.box.h)} />
+          <text x={c.box.x} y={c.box.y - 6}>{c.label}</text>
+          {c.pts.map((p) => <circle cx={p.x} cy={p.y} r={p.r} />)}
+        </g>
+      ))}
+    </svg>
+
+    <div
+      class="photo"
+      style={`left:${pct(photo.x + 4, W)};top:${pct(photo.y + 4, H)};width:${pct(photo.w - 8, W)};height:${pct(photo.h - 8, H)}`}
+    >
+      <Image
+        src={profile}
+        alt=""
+        widths={[240, 360, 480]}
+        sizes="(max-width: 640px) 34vw, 200px"
+        loading="eager"
+        fetchpriority="high"
+        format="avif"
+      />
+    </div>
+  </div>
+
+  <figcaption class="legend">
+    <span class="meta legend-title">{t(ui.focusAreas, lang)}</span>
+    <ul role="list">
+      {tracks.map((tr) => (
+        <li>
+          <a href={tr.href} class="track" data-track={tr.id} data-legend={tr.id}>
+            <span class="tid">{tr.id}</span> {t(tr.label, lang)}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </figcaption>
+</figure>
+
+<style>
+  .panel {
+    --grid-line: var(--grid);
+    position: relative;
+    margin: 0;
+  }
+  .stage {
+    position: relative;
+    aspect-ratio: 480 / 400;
+    border: 1px solid var(--border);
+    background: color-mix(in oklab, var(--surface), transparent 30%);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  :global(:root[data-theme="light"]) .stage {
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  .cloud {
+    width: 100%;
+    height: 100%;
+  }
+  .noise circle {
+    fill: var(--border-strong);
+    opacity: 0.45;
+  }
+  .photo-box path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
+  text {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    fill: var(--muted);
+  }
+  .photo-box text {
+    fill: var(--accent);
+  }
+  .cluster {
+    color: var(--tc, var(--muted));
+    transition: opacity 240ms var(--ease-out);
+    animation: drift var(--dur) ease-in-out infinite alternate;
+  }
+  .cluster circle {
+    fill: currentColor;
+  }
+  .cluster .box {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.25;
+  }
+  .cluster .box-fill {
+    fill: currentColor;
+    opacity: 0.05;
+  }
+  .cluster text {
+    fill: currentColor;
+  }
+  @keyframes drift {
+    0% {
+      transform: translate(0, 0);
+    }
+    33% {
+      transform: translate(var(--ax), calc(var(--ay) * -0.6));
+    }
+    66% {
+      transform: translate(calc(var(--ax) * -0.4), var(--ay));
+    }
+    100% {
+      transform: translate(calc(var(--ax) * 0.6), calc(var(--ay) * 0.3));
+    }
+  }
+
+  .photo {
+    position: absolute;
+    overflow: hidden;
+    background: var(--raised);
+  }
+  .photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+    filter: saturate(0.9) contrast(1.02);
+  }
+
+  /* Legend → highlight one cluster, fade the others (CSS :has). */
+  .panel:has([data-legend]:is(:hover, :focus-visible)) .cluster {
+    opacity: 0.22;
+  }
+  .panel:has([data-legend="T01"]:is(:hover, :focus-visible)) .cluster[data-track="T01"],
+  .panel:has([data-legend="T02"]:is(:hover, :focus-visible)) .cluster[data-track="T02"],
+  .panel:has([data-legend="T03"]:is(:hover, :focus-visible)) .cluster[data-track="T03"],
+  .panel:has([data-legend="T04"]:is(:hover, :focus-visible)) .cluster[data-track="T04"] {
+    opacity: 1;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 20px;
+    margin-top: 14px;
+  }
+  .legend ul {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 6px 28px;
+  }
+  .legend a {
+    text-decoration: none;
+    padding: 4px 0;
+  }
+  .legend a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  @media (max-width: 640px) {
+    .legend-title {
+      display: none;
+    }
+    .legend ul {
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 16px;
+    }
+  }
+</style>

@@ -1,0 +1,361 @@
+---
+import Icon from "./Icon.astro";
+import { person, ui, t, type Lang } from "../data/content";
+import { homeFor } from "../lib/paths";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const links = [
+  { href: "#experience", label: ui.nav.experience },
+  { href: "#projects", label: ui.nav.projects },
+  { href: "#skills", label: ui.nav.skills },
+  { href: "#about", label: ui.nav.about },
+  { href: "#contact", label: ui.nav.contact },
+];
+const other: Lang = lang === "en" ? "pt" : "en";
+---
+
+<header class="nav" data-nav>
+  <div class="container nav-inner">
+    <a class="brand" href="#top" aria-label={person.name}>
+      <span class="brand-mark" aria-hidden="true">{person.monogram}</span>
+      <span class="brand-name">{person.name}</span>
+    </a>
+
+    <nav class="nav-links" aria-label={t(ui.nav.primary, lang)} id="nav-menu" data-menu>
+      <ul role="list">
+        {links.map((link) => (
+          <li>
+            <a href={link.href} data-navlink>{t(link.label, lang)}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="nav-actions">
+      {person.cvUrl && (
+        <a class="btn btn-secondary nav-cv" href={t(person.cvUrl, lang)} target="_blank" rel="noopener">
+          {t(ui.nav.cv, lang)}
+        </a>
+      )}
+      <div class="lang" role="group" aria-label={t(ui.language, lang)}>
+        <a href={homeFor("en")} hreflang="en" lang="en" aria-current={lang === "en" ? "true" : undefined} data-lang="en">EN</a>
+        <a href={homeFor("pt")} hreflang="pt-BR" lang="pt-BR" aria-current={lang === "pt" ? "true" : undefined} data-lang="pt" aria-label={lang === "en" ? t(ui.switchTo, lang) : undefined}>PT</a>
+      </div>
+      <button
+        class="icon-btn theme-toggle"
+        type="button"
+        data-theme-toggle
+        data-label-dark={t(ui.themeToDark, lang)}
+        data-label-light={t(ui.themeToLight, lang)}
+        aria-label={t(ui.themeToLight, lang)}
+      >
+        <Icon name="sun" class="icon icon-sun" />
+        <Icon name="moon" class="icon icon-moon" />
+      </button>
+      <button
+        class="icon-btn menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="nav-menu"
+        data-menu-toggle
+        data-label-open={t(ui.nav.menu, lang)}
+        data-label-close={t(ui.nav.close, lang)}
+        aria-label={t(ui.nav.menu, lang)}
+      >
+        <Icon name="menu" class="icon icon-menu" />
+        <Icon name="close" class="icon icon-close" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--nav-h);
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color 200ms var(--ease-out),
+      border-color 200ms var(--ease-out);
+  }
+  .nav.scrolled {
+    background: var(--nav-bg);
+    border-bottom-color: var(--border);
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+  }
+  .nav-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin-right: auto;
+  }
+  .brand-mark {
+    display: inline-grid;
+    place-items: center;
+    height: 30px;
+    padding: 0 8px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    border: 1.5px solid var(--accent);
+    border-radius: var(--radius);
+  }
+  .brand-name {
+    font-size: 0.9375rem;
+  }
+  .nav-links ul {
+    display: flex;
+    gap: 4px;
+  }
+  .nav-links a {
+    position: relative;
+    display: block;
+    padding: 8px 12px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 160ms var(--ease-out);
+  }
+  .nav-links a:hover,
+  .nav-links a[aria-current="true"] {
+    color: var(--text);
+  }
+  .nav-links a::after {
+    content: "";
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 2px;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 220ms var(--ease-out);
+  }
+  .nav-links a[aria-current="true"]::after {
+    transform: scaleX(1);
+  }
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .nav-cv {
+    min-height: 34px;
+    padding: 0 14px;
+    font-size: 0.8125rem;
+  }
+  .lang {
+    display: inline-flex;
+    height: 34px;
+    padding: 2px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+  }
+  .lang a {
+    display: grid;
+    place-items: center;
+    min-width: 34px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    text-decoration: none;
+    transition:
+      background-color 160ms var(--ease-out),
+      color 160ms var(--ease-out);
+  }
+  .lang a:hover {
+    color: var(--text);
+  }
+  .lang a[aria-current="true"] {
+    background: var(--raised);
+    color: var(--text);
+  }
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    cursor: pointer;
+    transition:
+      border-color 160ms var(--ease-out),
+      color 160ms var(--ease-out);
+  }
+  .icon-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .icon-btn :global(.icon) {
+    width: 17px;
+    height: 17px;
+    grid-area: 1 / 1;
+    transition:
+      transform 300ms var(--ease-out),
+      opacity 200ms var(--ease-out);
+  }
+  /* Show the icon of the theme you'd switch TO. */
+  :global(:root[data-theme="dark"]) .theme-toggle :global(.icon-moon),
+  :global(:root[data-theme="light"]) .theme-toggle :global(.icon-sun) {
+    opacity: 0;
+    transform: rotate(-60deg) scale(0.6);
+  }
+  .menu-toggle {
+    display: none;
+  }
+  .menu-toggle :global(.icon-close) {
+    opacity: 0;
+  }
+  .menu-toggle[aria-expanded="true"] :global(.icon-close) {
+    opacity: 1;
+  }
+  .menu-toggle[aria-expanded="true"] :global(.icon-menu) {
+    opacity: 0;
+  }
+
+  @media (max-width: 1080px) {
+    .brand-name {
+      display: none;
+    }
+  }
+  @media (max-width: 860px) {
+    .menu-toggle {
+      display: inline-grid;
+    }
+    .nav-links {
+      position: fixed;
+      inset: var(--nav-h) 0 auto 0;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 8px var(--gutter) 24px;
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition:
+        opacity 200ms var(--ease-out),
+        transform 200ms var(--ease-out),
+        visibility 0s linear 200ms;
+    }
+    .nav-links.open {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity 200ms var(--ease-out),
+        transform 200ms var(--ease-out);
+    }
+    .nav-links ul {
+      flex-direction: column;
+      gap: 0;
+    }
+    .nav-links a {
+      padding: 14px 0;
+      font-size: 1.125rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-links a::after {
+      display: none;
+    }
+    .nav-links a[aria-current="true"] {
+      color: var(--accent);
+    }
+  }
+  @media (max-width: 420px) {
+    .nav-actions {
+      gap: 6px;
+    }
+  }
+</style>
+
+<script>
+  const nav = document.querySelector<HTMLElement>("[data-nav]")!;
+  const onScroll = () => nav.classList.toggle("scrolled", window.scrollY > 24);
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // Theme toggle
+  const themeBtn = document.querySelector<HTMLButtonElement>("[data-theme-toggle]")!;
+  const root = document.documentElement;
+  const syncThemeLabel = () => {
+    const isDark = root.dataset.theme !== "light";
+    themeBtn.setAttribute("aria-label", (isDark ? themeBtn.dataset.labelLight : themeBtn.dataset.labelDark) ?? "");
+  };
+  syncThemeLabel();
+  themeBtn.addEventListener("click", () => {
+    const next = root.dataset.theme === "light" ? "dark" : "light";
+    const apply = () => {
+      root.dataset.theme = next;
+      syncThemeLabel();
+    };
+    try {
+      localStorage.setItem("theme", next);
+    } catch {}
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+    if (doc.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      doc.startViewTransition(apply);
+    } else {
+      apply();
+    }
+  });
+
+  // Mobile menu
+  const menuBtn = document.querySelector<HTMLButtonElement>("[data-menu-toggle]")!;
+  const menu = document.querySelector<HTMLElement>("[data-menu]")!;
+  const setMenu = (open: boolean) => {
+    menu.classList.toggle("open", open);
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.setAttribute("aria-label", (open ? menuBtn.dataset.labelClose : menuBtn.dataset.labelOpen) ?? "");
+  };
+  menuBtn.addEventListener("click", () => setMenu(menuBtn.getAttribute("aria-expanded") !== "true"));
+  menu.addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).closest("a")) setMenu(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && menuBtn.getAttribute("aria-expanded") === "true") {
+      setMenu(false);
+      menuBtn.focus();
+    }
+  });
+
+  // Active section highlight
+  const navLinks = [...document.querySelectorAll<HTMLAnchorElement>("[data-navlink]")];
+  const sections = navLinks
+    .map((a) => document.querySelector<HTMLElement>(a.getAttribute("href")!))
+    .filter((s): s is HTMLElement => !!s);
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const id = `#${entry.target.id}`;
+        navLinks.forEach((a) => a.setAttribute("aria-current", String(a.getAttribute("href") === id)));
+      }
+    },
+    { rootMargin: "-45% 0px -50% 0px" }
+  );
+  sections.forEach((s) => io.observe(s));
+</script>
