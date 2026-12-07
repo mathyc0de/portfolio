@@ -1,5 +1,4 @@
 ---
-import SectionHead from "./SectionHead.astro";
 import Icon from "./Icon.astro";
 import { contact, hero, person, sections, ui, t, type Lang } from "../data/content";
 import { withBase } from "../lib/paths";
@@ -10,162 +9,224 @@ interface Props {
 const { lang } = Astro.props;
 const s = sections.contact;
 
-type Row = { icon: "mail" | "file" | "linkedin" | "github" | "kaggle"; name: string; label: string; href: string; external: boolean };
+type Row = { icon: "file" | "linkedin" | "github" | "kaggle"; name: string; label: string; href: string };
 const rows: Row[] = [
-  ...(person.email
-    ? [{ icon: "mail" as const, name: t(contact.email, lang), label: person.email, href: `mailto:${person.email}`, external: false }]
-    : []),
-  ...(person.cvUrl
-    ? [{ icon: "file" as const, name: t(hero.cv, lang), label: "PDF", href: withBase(t(person.cvUrl, lang)), external: true }]
-    : []),
-  { icon: "linkedin", name: "LinkedIn", label: person.links.linkedin.label, href: person.links.linkedin.href, external: true },
-  { icon: "github", name: "GitHub", label: person.links.github.label, href: person.links.github.href, external: true },
-  { icon: "kaggle", name: "Kaggle", label: person.links.kaggle.label, href: person.links.kaggle.href, external: true },
+  ...(person.cvUrl ? [{ icon: "file" as const, name: t(hero.cv, lang), label: "PDF", href: withBase(t(person.cvUrl, lang)) }] : []),
+  { icon: "linkedin", name: "LinkedIn", label: person.links.linkedin.label, href: person.links.linkedin.href },
+  { icon: "github", name: "GitHub", label: person.links.github.label, href: person.links.github.href },
+  { icon: "kaggle", name: "Kaggle", label: person.links.kaggle.label, href: person.links.kaggle.href },
 ];
 ---
 
 <section class="section contact" id="contact" aria-labelledby="contact-title">
-  <svg class="loss" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-    <path d="M0 8 C 120 10, 180 60, 300 74 S 520 92, 700 100 S 1000 106, 1200 108" />
-  </svg>
   <div class="container">
-    <SectionHead id="contact" index={s.index} label={t(s.title, lang)} title={t(contact.heading, lang)} />
-    <div class="layout">
-      <p class="body reveal">
-        {t(person.email ? contact.bodyWithEmail : contact.body, lang)}
-      </p>
-      <ul class="rows reveal" role="list" style="--i:1">
-        {
-          rows.map((r) => (
-            <li>
-              <a class="row" href={r.href} {...(r.external ? { target: "_blank", rel: "noopener" } : {})}>
-                <Icon name={r.icon} class="icon row-icon" />
+    <div class="panel reveal">
+      <div class="intro">
+        <p class="kicker">{t(s.kicker, lang)}</p>
+        <h2 class="title" id="contact-title">{t(contact.heading, lang)}</h2>
+        <p class="body">{t(person.email ? contact.bodyWithEmail : contact.body, lang)}</p>
+        {person.email && (
+          <a class="btn btn-primary email" href={`mailto:${person.email}`}>
+            <Icon name="mail" />
+            <span class="email-text">
+              <span class="email-label">{t(contact.email, lang)}</span>
+              <span class="email-addr">{person.email}</span>
+            </span>
+          </a>
+        )}
+        <p class="avail">
+          <span class="status-dot" aria-hidden="true"></span>
+          {t(hero.availability, lang)}
+        </p>
+      </div>
+
+      <ul class="rows" role="list">
+        {rows.map((r) => (
+          <li>
+            <a class="row" href={r.href} target="_blank" rel="noopener">
+              <span class="row-icon"><Icon name={r.icon} /></span>
+              <span class="row-text">
                 <span class="row-name">{r.name}</span>
                 <span class="row-label">{r.label}</span>
-                <Icon name="arrow-up-right" class="icon row-arrow" />
-                {r.external && <span class="sr-only">{t(ui.newTab, lang)}</span>}
-              </a>
-            </li>
-          ))
-        }
+              </span>
+              <Icon name="arrow-up-right" class="icon row-arrow" />
+              <span class="sr-only">{t(ui.newTab, lang)}</span>
+            </a>
+          </li>
+        ))}
       </ul>
     </div>
   </div>
 </section>
 
 <style>
-  .contact {
+  .panel {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 32px 16px;
+    padding: clamp(28px, 5vw, 64px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-cell);
+    box-shadow: var(--shadow-lift);
     overflow: hidden;
   }
-  .loss {
+  .panel::before {
+    content: "";
     position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 120px;
+    right: -120px;
+    top: -160px;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--accent-soft), transparent);
     pointer-events: none;
   }
-  .loss path {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 1.25;
-    opacity: 0.35;
-    vector-effect: non-scaling-stroke;
-    stroke-dasharray: 4 6;
-  }
-  .contact :global(.section-title) {
-    font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4.25rem);
-    letter-spacing: -0.035em;
-    line-height: 1.02;
-  }
-  .layout {
+  .intro {
+    position: relative;
+    grid-column: 1 / span 6;
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: clamp(32px, 6vw, 80px);
-    align-items: start;
+    justify-items: start;
+    align-content: start;
+    gap: 16px;
+  }
+  .title {
+    font-size: clamp(2.25rem, 1.5rem + 3.4vw, 4rem);
+    font-weight: 650;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    font-variation-settings: "opsz" 96;
   }
   .body {
-    font-size: var(--fs-lead);
+    max-width: 46ch;
     color: var(--muted);
-    line-height: 1.6;
-    max-width: 44ch;
+    font-size: var(--fs-lead);
+    line-height: 1.55;
   }
-  .pulse {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    margin-right: 10px;
-    border-radius: 50%;
-    background: var(--accent);
-    vertical-align: 0.1em;
+  .email {
+    margin-top: 8px;
+    min-height: 56px;
+    padding: 8px 20px 8px 16px;
+    gap: 12px;
+    white-space: normal;
   }
+  .email :global(.icon) {
+    width: 20px;
+    height: 20px;
+  }
+  .email-text {
+    display: grid;
+    text-align: left;
+    line-height: 1.25;
+  }
+  .email-label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    opacity: 0.9;
+  }
+  .email-addr {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .avail {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    font-size: var(--fs-small);
+    color: var(--text);
+  }
+  .avail .status-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--signal);
+  }
+  .avail .muted {
+    color: var(--muted);
+  }
+
   .rows {
-    border-top: 1px solid var(--border);
+    position: relative;
+    grid-column: 8 / span 5;
+    display: grid;
+    gap: 10px;
+    align-content: start;
   }
   .row {
     display: grid;
-    grid-template-columns: auto minmax(0, 9rem) minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: 16px;
-    padding: 20px 4px;
-    border-bottom: 1px solid var(--border);
+    gap: 14px;
+    padding: 14px 16px;
     text-decoration: none;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
     transition:
-      background-color 180ms var(--ease-out),
-      padding 220ms var(--ease-out);
+      border-color 120ms var(--ease-out),
+      transform 200ms var(--ease-out);
   }
-  .row:hover,
-  .row:focus-visible {
-    background: var(--surface);
-    padding-inline: 14px;
+  .row:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
   }
   .row-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    color: var(--text);
+    background: var(--surface-2);
+    border-radius: 10px;
+  }
+  .row-icon :global(.icon) {
     width: 20px;
     height: 20px;
-    color: var(--muted);
+  }
+  .row-text {
+    display: grid;
+    min-width: 0;
   }
   .row-name {
     font-weight: 600;
-    font-size: 1.0625rem;
+    line-height: 1.3;
   }
   .row-label {
     font-family: var(--font-mono);
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     color: var(--muted);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .row-arrow {
+    width: 18px;
+    height: 18px;
     color: var(--muted);
     transition:
       transform 200ms var(--ease-out),
-      color 160ms var(--ease-out);
-  }
-  .row:hover .row-arrow,
-  .row:hover .row-icon {
-    color: var(--accent);
+      color 120ms var(--ease-out);
   }
   .row:hover .row-arrow {
+    color: var(--accent);
     transform: translate(2px, -2px);
   }
-  @media (max-width: 860px) {
-    .layout {
-      grid-template-columns: 1fr;
+
+  @media (max-width: 960px) {
+    .intro,
+    .rows {
+      grid-column: 1 / -1;
     }
   }
   @media (max-width: 520px) {
-    .row {
-      grid-template-columns: auto minmax(0, 1fr) auto;
-      row-gap: 2px;
+    .panel {
+      padding: 24px 18px;
     }
-    .row-label {
-      grid-column: 2;
-      grid-row: 2;
-    }
-    .row-arrow {
-      grid-row: 1 / span 2;
-      grid-column: 3;
+    .email {
+      width: 100%;
     }
   }
 </style>

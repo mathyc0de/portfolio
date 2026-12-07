@@ -101,6 +101,11 @@ export const ui = {
   getInTouch: l("Get in touch", "Entrar em contato"),
   also: l("Also", "Também"),
   tracksHere: l("What I work on", "No que eu trabalho"),
+  completed: l("Completed", "Concluído"),
+  glance: l("At a glance", "Em resumo"),
+  seeDetails: l("See details", "Ver detalhes"),
+  facts: l("Quick facts", "Fatos rápidos"),
+  pipelineOf: l("Pipeline", "Pipeline"),
 };
 
 export const hero = {
@@ -117,6 +122,8 @@ export const hero = {
   secondary: l("Get in touch", "Entrar em contato"),
   cv: l("Download CV", "Baixar currículo (EN)"),
   availability: l("Open to new opportunities", "Aberto a novas oportunidades"),
+  /** Part of `headline` that gets the pimenta underline. Must be a substring of it. */
+  headlineEm: l("real products", "produtos reais"),
   highlights: [
     { text: l("3+ years building with Flutter", "Mais de 3 anos com Flutter"), href: "#experience", track: "T01" as TrackId },
     { text: l("AI app live on Google Play", "App com IA na Google Play"), href: "#project-granosi", track: "T02" as TrackId },
@@ -133,6 +140,8 @@ export const hero = {
   ],
 };
 
+export type FlowStage = { name: L; tool?: L };
+
 export type Experience = {
   id: string;
   role: L;
@@ -147,6 +156,8 @@ export type Experience = {
   bullets: L[];
   tags: string[];
   pipeline?: L[];
+  /** Structured stages for the flow strip: stage name plus the tool that runs it. */
+  flow?: FlowStage[];
   media?: { video: string; poster: "safeye"; alt: L };
 };
 
@@ -181,6 +192,12 @@ export const experience: Experience[] = [
       l("Case-generation agent", "Agente de geração de casos"),
       l("Student", "Estudante"),
       l("Feedback agent", "Agente de feedback"),
+    ],
+    flow: [
+      { name: l("Users", "Usuários"), tool: l("Professor · Student", "Professor · Estudante") },
+      { name: l("Microservices", "Microsserviços"), tool: l("NestJS") },
+      { name: l("LLM gateway"), tool: l("OpenRouter") },
+      { name: l("LLM agents", "Agentes de LLM"), tool: l("Cases · feedback", "Casos · feedback") },
     ],
   },
   {
@@ -218,6 +235,14 @@ export const experience: Experience[] = [
       l("Frame selection", "Seleção de quadros"),
       l("CNN / ViT · classify", "CNN / ViT · classificação"),
       l("Temporal vote", "Voto temporal"),
+    ],
+    flow: [
+      { name: l("Video", "Vídeo") },
+      { name: l("Detect", "Detecção"), tool: l("YOLO26") },
+      { name: l("Track", "Rastreio"), tool: l("ByteTrack") },
+      { name: l("Select frames", "Seleção de quadros") },
+      { name: l("Classify", "Classificação"), tool: l("CNN / ViT") },
+      { name: l("Aggregate", "Agregação"), tool: l("Temporal vote", "Voto temporal") },
     ],
   },
   {
@@ -425,20 +450,51 @@ export const contact = {
 };
 
 export const sections = {
-  experience: { index: "01", title: l("Experience", "Experiência"), lead: l(
+  experience: { index: "01", kicker: l("Changelog", "Histórico"), title: l("Experience", "Experiência"), lead: l(
     "Three research roles since 2024, from LLM agents to computer vision, each built as real software.",
     "Três funções de pesquisa desde 2024, de agentes de LLM a visão computacional, todas construídas como software de verdade."
   ) },
-  projects: { index: "02", title: l("Projects", "Projetos"), lead: l(
+  projects: { index: "02", kicker: l("Shipped", "Entregues"), title: l("Projects", "Projetos"), lead: l(
     "Shipped apps: one live on Google Play, one built for a real client.",
     "Apps entregues: um disponível na Google Play e outro feito para um cliente real."
   ) },
-  skills: { index: "03", title: l("Skills", "Habilidades"), lead: l(
+  skills: { index: "03", kicker: l("Tech specs", "Especificações"), title: l("Skills", "Habilidades"), lead: l(
     "Grouped by the kind of work they're used for. Highlighted items are the ones I use most.",
     "Agrupadas pelo tipo de trabalho em que são usadas. Os itens em destaque são os que mais uso."
   ) },
-  about: { index: "04", title: l("About", "Sobre") },
-  contact: { index: "05", title: l("Contact", "Contato") },
+  about: { index: "04", kicker: l("Profile", "Perfil"), title: l("About", "Sobre") },
+  contact: { index: "05", kicker: l("Contact", "Contato"), title: l("Contact", "Contato") },
+};
+
+/** "At a glance" bento: short teasers that link to the evidence further down. */
+export const glance = {
+  fishery: {
+    kicker: l("Computer vision · FURG", "Visão computacional · FURG"),
+    title: l("Fishery Video Monitoring", "Videomonitoramento da Pesca"),
+    caption: l(
+      "Modular pipeline architecture, presented at MPU 2026. Each stage can be evaluated or swapped on its own.",
+      "Arquitetura modular de pipeline, apresentada na MPU 2026. Cada etapa pode ser avaliada ou substituída de forma independente."
+    ),
+    href: "#exp-fishery",
+  },
+  sophia: {
+    kicker: l("Now building · iTec FURG", "Em desenvolvimento · iTec FURG"),
+    title: l("SophIA"),
+    caption: l("LLM agents for AI-assisted medical education.", "Agentes de LLM para educação médica assistida por IA."),
+    href: "#exp-sophia",
+  },
+  granosi: {
+    title: l("Granosi"),
+    href: "#project-granosi",
+  },
+  stats: {
+    title: l("In numbers", "Em números"),
+    items: [
+      { value: "3+", label: l("years building with Flutter", "anos desenvolvendo com Flutter") },
+      { value: "12", label: l("languages Granosi is localized into", "idiomas em que o Granosi está traduzido") },
+      { value: "TRL 7", label: l("technology readiness level of SafEye", "nível de maturidade tecnológica do SafEye") },
+    ],
+  },
 };
 
 export const t = (v: L, lang: Lang) => v[lang];

@@ -1,8 +1,9 @@
 ---
 import safeyePoster from "../assets/images/safeye-poster.png";
+import { getImage } from "astro:assets";
 import SectionHead from "./SectionHead.astro";
 import Icon from "./Icon.astro";
-import { experience, sections, tracks, ui, t, type Lang } from "../data/content";
+import { experience, sections, ui, t, type Lang } from "../data/content";
 import { withBase } from "../lib/paths";
 
 interface Props {
@@ -10,57 +11,39 @@ interface Props {
 }
 const { lang } = Astro.props;
 const s = sections.experience;
-const trackLabel = (id: string) => t(tracks.find((tr) => tr.id === id)!.short, lang);
+const poster = await getImage({ src: safeyePoster, format: "webp", width: 502, quality: 70 });
 ---
 
 <section class="section" id="experience" aria-labelledby="experience-title">
   <div class="container">
-    <SectionHead id="experience" index={s.index} label={t(s.title, lang)} lead={t(s.lead, lang)} />
+    <SectionHead id="experience" kicker={t(s.kicker, lang)} title={t(s.title, lang)} lead={t(s.lead, lang)} />
 
-    <ol class="timeline" role="list">
+    <ol class="log" role="list">
       {
-        experience.map((exp, i) => (
-          <li class="item reveal" id={exp.id} style={`--i:${i}`}>
-            <div class="rail">
-              <p class="period meta">{t(exp.period, lang)}</p>
+        experience.map((exp) => (
+          <li class:list={["entry reveal", { current: exp.current }]} id={exp.id}>
+            <div class="when">
+              <span class="node" aria-hidden="true" />
+              <p class="period">{t(exp.period, lang)}</p>
+              {exp.current ? (
+                <span class="status status-current">
+                  <span class="status-dot" aria-hidden="true" />
+                  {t(ui.current, lang)}
+                </span>
+              ) : (
+                <span class="status">{t(ui.completed, lang)}</span>
+              )}
               <p class="org">{t(exp.org, lang)}</p>
-              <div class="badges">
-                {exp.current && (
-                  <span class="badge-current">
-                    <span class="badge-dot" aria-hidden="true" />
-                    {t(ui.current, lang)}
-                  </span>
-                )}
-              </div>
-              <ul class="rail-tracks" role="list">
-                {exp.tracks.map((id) => (
-                  <li class="track" data-track={id}>
-                    <span class="tid">{id}</span> {trackLabel(id)}
-                  </li>
-                ))}
-              </ul>
             </div>
 
-            <article class={`card detect${exp.volunteer ? " is-light" : ""}`} aria-labelledby={`${exp.id}-h`}>
+            <article class="card" aria-labelledby={`${exp.id}-h`}>
               <p class="type meta">{t(exp.type, lang)}</p>
               <h3 id={`${exp.id}-h`} class="role">
-                <span class="project">{t(exp.project, lang)}</span>{" "}
+                <span class="project">{t(exp.project, lang)}</span>
+                <span class="sr-only">, </span>
                 <span class="role-title">{t(exp.role, lang)}</span>
               </h3>
               <p class="summary">{t(exp.summary, lang)}</p>
-
-              {exp.pipeline && (
-                <div class="pipeline" data-pipeline>
-                  <p class="meta pipeline-label">{t(ui.pipeline, lang)}</p>
-                  <ol role="list" style={`--n:${exp.pipeline.length}`}>
-                    {exp.pipeline.map((stage, si) => (
-                      <li style={`--si:${si}`}>
-                        <span class="stage">{t(stage, lang)}</span>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              )}
 
               <ul class="bullets" role="list">
                 {exp.bullets.map((b) => (
@@ -76,7 +59,7 @@ const trackLabel = (id: string) => t(tracks.find((tr) => tr.id === id)!.short, l
                     loop
                     playsinline
                     preload="none"
-                    poster={safeyePoster.src}
+                    poster={poster.src}
                     width={safeyePoster.width}
                     height={safeyePoster.height}
                     aria-label={t(exp.media.alt, lang)}
@@ -88,7 +71,7 @@ const trackLabel = (id: string) => t(tracks.find((tr) => tr.id === id)!.short, l
                     type="button"
                     class="media-toggle"
                     data-video-toggle
-                    aria-pressed="false"
+                    data-state="paused"
                     data-label-pause={t(ui.pauseDemo, lang)}
                     data-label-play={t(ui.playDemo, lang)}
                     aria-label={t(ui.playDemo, lang)}
@@ -110,233 +93,198 @@ const trackLabel = (id: string) => t(tracks.find((tr) => tr.id === id)!.short, l
       }
     </ol>
 
-    <a class="link-arrow next" href="#projects">
-      {t(ui.seeProjects, lang)}
-      <Icon name="arrow-down" class="icon" />
+    <a class="btn btn-ghost next" href="#projects">
+      <span>{t(ui.seeProjects, lang)}</span>
+      <Icon name="arrow-down" class="icon arrow" />
     </a>
   </div>
 </section>
 
 <style>
-  .timeline {
+  .log {
+    position: relative;
     display: grid;
+    gap: 24px;
   }
-  .item {
-    display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
-    gap: 24px clamp(24px, 4vw, 48px);
-    padding-bottom: 20px;
-    border-left: 1px solid var(--border);
-    scroll-margin-top: calc(var(--nav-h) + 24px);
-  }
-  .item:last-child {
-    padding-bottom: 0;
-  }
-  .rail {
-    position: sticky;
-    top: calc(var(--nav-h) + 24px);
-    align-self: start;
-    padding-top: 26px;
-    padding-left: 20px;
-  }
-  .rail::before {
+  /* The changelog rail */
+  .log::before {
     content: "";
     position: absolute;
-    left: -5px;
-    top: 30px;
-    width: 7px;
-    height: 7px;
+    top: 8px;
+    bottom: 8px;
+    left: 5px;
+    width: 1px;
+    background: var(--border);
+  }
+  .entry {
+    position: relative;
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 24px 32px;
+    scroll-margin-top: calc(var(--nav-h) + 24px);
+  }
+  .when {
+    position: sticky;
+    top: 96px;
+    align-self: start;
+    display: grid;
+    justify-items: start;
+    gap: 10px;
+    padding-left: 32px;
+    padding-top: 26px;
+  }
+  .node {
+    position: absolute;
+    left: 0;
+    top: 31px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
     background: var(--bg);
-    border: 1.5px solid var(--accent);
+    border: 2px solid var(--border-strong);
+  }
+  .current .node {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
   }
   .period {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.4;
     color: var(--text);
   }
-  .org {
-    margin-top: 6px;
-    color: var(--muted);
-    font-size: 0.9375rem;
-  }
-  .badges:empty {
-    display: none;
-  }
-  .badges {
-    margin-top: 12px;
-  }
-  .badge-current {
+  .status {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    padding: 3px 8px;
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--secondary);
-    border: 1px solid color-mix(in oklab, var(--secondary), transparent 55%);
-    border-radius: var(--radius);
+    padding: 2px 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--muted);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
   }
-  .badge-dot {
+  .status-current {
+    color: var(--signal);
+    background: var(--signal-soft);
+    border-color: color-mix(in oklab, var(--signal), transparent 55%);
+  }
+  .status-current .status-dot {
     width: 6px;
     height: 6px;
-    border-radius: 50%;
-    background: var(--secondary);
   }
-  .rail-tracks {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 14px;
-    margin-top: 14px;
+  .org {
+    font-size: var(--fs-small);
+    color: var(--muted);
   }
 
   .card {
-    --detect-fill: var(--surface);
     padding: clamp(22px, 3vw, 32px);
+    background: var(--surface);
     border: 1px solid var(--border);
-    box-shadow: var(--shadow);
+    border-radius: var(--r-card);
+    box-shadow: var(--shadow-card);
+    transition:
+      border-color 120ms var(--ease-out),
+      box-shadow 200ms var(--ease-out);
   }
-  .card.is-light {
-    --detect-fill: color-mix(in oklab, var(--surface), var(--bg) 50%);
+  .entry:hover .card {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-lift);
   }
   .type {
     margin-bottom: 10px;
+    color: var(--accent);
   }
   .role {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 12px;
-    font-size: var(--fs-h3);
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: -0.01em;
+    gap: 2px 12px;
+    line-height: 1.2;
+  }
+  .project {
+    font-size: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
+    font-weight: 650;
+    letter-spacing: -0.02em;
   }
   .role-title {
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: 500;
     color: var(--muted);
-    font-weight: 450;
-    font-size: 0.9em;
   }
   .summary {
-    margin-top: 10px;
-    color: var(--text);
-    max-width: 68ch;
+    margin-top: 12px;
+    max-width: 66ch;
   }
   .bullets {
     display: grid;
     gap: 10px;
     margin-top: 18px;
-    max-width: 72ch;
+    max-width: 70ch;
   }
   .bullets li {
     position: relative;
     padding-left: 20px;
+    font-size: 0.9688rem;
     color: var(--muted);
   }
   .bullets li::before {
     content: "";
     position: absolute;
     left: 2px;
-    top: 0.68em;
+    top: 0.62em;
     width: 6px;
     height: 6px;
+    border-radius: 1.5px;
     background: var(--accent);
-    opacity: 0.85;
   }
   .tags {
-    margin-top: 20px;
-  }
-
-  /* Pipeline strip: real stages; each lights up in turn while in view. */
-  .pipeline {
-    margin-top: 20px;
-    padding: 14px 16px 16px;
-    background: var(--raised);
-    border-radius: var(--radius);
-  }
-  .pipeline-label {
-    margin-bottom: 10px;
-  }
-  .pipeline ol {
-    --step: 0.45s;
-    counter-reset: stage;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-  .stage {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 7px;
-    padding: 5px 9px;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    line-height: 1.2;
-    white-space: nowrap;
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-  }
-  .stage::before {
-    counter-increment: stage;
-    content: counter(stage, decimal-leading-zero);
-    color: var(--muted);
-    font-size: 0.6875rem;
-  }
-  :global(.js) .pipeline.in .stage {
-    animation: lit 1.2s var(--ease-out) both;
-    animation-delay: calc(var(--step) * var(--si));
-  }
-  @keyframes lit {
-    0% {
-      border-color: var(--border);
-    }
-    25% {
-      border-color: var(--accent);
-      color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent) inset;
-    }
-    100% {
-      border-color: var(--border);
-      color: var(--text);
-      box-shadow: none;
-    }
+    margin-top: 22px;
   }
 
   .media {
     position: relative;
-    margin-top: 20px;
-    max-width: 420px;
+    margin-top: 22px;
+    max-width: 480px;
+    padding: 6px;
+    background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow: hidden;
-    background: var(--raised);
+    border-radius: 14px;
   }
   .media-video {
     width: 100%;
     aspect-ratio: 502 / 302;
     object-fit: cover;
+    border-radius: 9px;
+    background: #000;
   }
   .media-toggle {
     position: absolute;
-    right: 10px;
-    bottom: 10px;
+    right: 16px;
+    bottom: 16px;
     display: grid;
     place-items: center;
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     padding: 0;
-    background: rgb(11 13 18 / 0.72);
-    color: #e8eaf0;
-    border: 1px solid rgb(255 255 255 / 0.25);
+    background: rgb(14 13 12 / 0.74);
+    color: #f4f0ea;
+    border: 1px solid rgb(255 255 255 / 0.3);
     border-radius: 999px;
     cursor: pointer;
     backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    transition: border-color 120ms var(--ease-out);
   }
   .media-toggle:hover {
-    border-color: #4fe3c1;
+    border-color: #ff7a4d;
   }
   .ico-pause,
   .ico-play {
@@ -354,46 +302,48 @@ const trackLabel = (id: string) => t(tracks.find((tr) => tr.id === id)!.short, l
     border-block: 6px solid transparent;
     border-left: 10px solid currentColor;
   }
-  .media-toggle[aria-pressed="true"] .ico-play,
-  .media-toggle[aria-pressed="false"] .ico-pause {
+  .media-toggle[data-state="playing"] .ico-play,
+  .media-toggle[data-state="paused"] .ico-pause {
     display: none;
   }
 
   .next {
-    margin-top: 36px;
+    margin-top: 24px;
+    margin-left: 22px;
   }
 
   @media (max-width: 860px) {
-    .item {
-      grid-template-columns: 1fr;
-      gap: 14px;
-      border-left: none;
-      padding-bottom: 28px;
+    .log::before {
+      left: 5px;
     }
-    .rail {
+    .entry {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      padding-left: 28px;
+    }
+    .when {
       position: relative;
       top: auto;
-      padding-top: 0;
-      padding-left: 18px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px 14px;
+      gap: 8px 12px;
+      padding: 0;
     }
-    .rail::before {
-      left: 0;
-      top: 5px;
+    .node {
+      left: -28px;
+      top: 4px;
     }
-    .org,
-    .badges,
-    .rail-tracks {
-      margin-top: 0;
+    .org {
+      flex-basis: 100%;
+    }
+    .next {
+      margin-left: 22px;
     }
   }
 </style>
 
 <script>
-  // Pipelines play their sequence once when they scroll into view.
   // The SafEye demo plays only while visible, never with reduced motion,
   // and stays paused once the user pauses it.
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -404,7 +354,7 @@ const trackLabel = (id: string) => t(tracks.find((tr) => tr.id === id)!.short, l
   const sync = () => {
     if (!video || !toggle) return;
     const playing = !video.paused;
-    toggle.setAttribute("aria-pressed", String(playing));
+    toggle.dataset.state = playing ? "playing" : "paused";
     toggle.setAttribute("aria-label", (playing ? toggle.dataset.labelPause : toggle.dataset.labelPlay) ?? "");
   };
   video?.addEventListener("play", sync);
@@ -420,23 +370,13 @@ const trackLabel = (id: string) => t(tracks.find((tr) => tr.id === id)!.short, l
     }
   });
 
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) {
-        const el = e.target as HTMLElement;
-        if (el.matches("[data-pipeline]")) {
-          if (e.isIntersecting && !reduce) {
-            el.classList.add("in");
-            io.unobserve(el);
-          }
-        } else if (el instanceof HTMLVideoElement) {
-          if (e.isIntersecting && !userPaused) el.play().catch(() => {});
-          else if (!e.isIntersecting) el.pause();
-        }
-      }
-    },
-    { threshold: 0.35 }
-  );
-  document.querySelectorAll("[data-pipeline]").forEach((el) => io.observe(el));
-  if (video) io.observe(video);
+  if (video && "IntersectionObserver" in window) {
+    new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting && !userPaused) video.play().catch(() => {});
+        else if (!e.isIntersecting) video.pause();
+      },
+      { threshold: 0.4 }
+    ).observe(video);
+  }
 </script>

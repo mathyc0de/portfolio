@@ -1,6 +1,7 @@
 ---
+import { Image } from "astro:assets";
+import profile from "../assets/images/profile.jpeg";
 import Icon from "./Icon.astro";
-import InferencePanel from "./InferencePanel.astro";
 import { hero, person, ui, t, type Lang } from "../data/content";
 import { withBase } from "../lib/paths";
 
@@ -8,215 +9,232 @@ interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
+
+// Split the headline around the emphasized phrase (falls back to plain text).
+const headline = t(hero.headline, lang);
+const em = t(hero.headlineEm, lang);
+const at = headline.indexOf(em);
+const [before, after] = at >= 0 ? [headline.slice(0, at), headline.slice(at + em.length)] : [headline, ""];
+const socials = [
+  { icon: "linkedin" as const, name: "LinkedIn", href: person.links.linkedin.href },
+  { icon: "github" as const, name: "GitHub", href: person.links.github.href },
+  { icon: "kaggle" as const, name: "Kaggle", href: person.links.kaggle.href },
+];
 ---
 
-<section class="hero" id="top">
-  <div class="hero-grid-bg" aria-hidden="true"></div>
-  <div class="container hero-inner">
-    <div class="hero-copy">
-      <p class="eyebrow meta">
-        <span class="dot" aria-hidden="true"></span>
-        {t(hero.eyebrow, lang)}
+<section class="hero" id="top" aria-labelledby="hero-name">
+  <div class="container hero-grid">
+    <div class="copy">
+      <div class="mobile-id">
+        <Image src={profile} alt="" widths={[96, 192]} sizes="96px" class="mobile-photo" loading="eager" />
+        <span class="pill pill-live"><span class="status-dot"></span>{t(hero.availability, lang)}</span>
+      </div>
+
+      <p class="eyebrow">{t(hero.eyebrow, lang)}</p>
+      <h1 class="name" id="hero-name">{person.name}</h1>
+      <p class="headline">
+        {before}{at >= 0 && <span class="em">{em}</span>}{after}
       </p>
-      <h1 class="name">
-        <span>{person.firstName}</span>{" "}
-        <span class="name-last">{person.lastName}</span>
-      </h1>
-      <p class="headline">{t(hero.headline, lang)}</p>
       <p class="sub">{t(hero.sub, lang)}</p>
 
       <div class="actions">
         <a class="btn btn-primary" href="#experience">
           {t(hero.primary, lang)}
+          <Icon name="arrow-down" class="icon arrow" />
+        </a>
+        {person.cvUrl && (
+          <a class="btn btn-secondary" href={withBase(t(person.cvUrl, lang))} target="_blank" rel="noopener">
+            <Icon name="file" />
+            {t(hero.cv, lang)}
+            <span class="sr-only">{t(ui.newTab, lang)}</span>
+          </a>
+        )}
+        <a class="btn btn-ghost" href="#contact">
+          <span>{t(hero.secondary, lang)}</span>
           <Icon name="arrow-right" class="icon arrow" />
         </a>
-        {
-          person.cvUrl ? (
-            <a class="btn btn-secondary" href={withBase(t(person.cvUrl, lang))} target="_blank" rel="noopener">
-              <Icon name="file" />
-              {t(hero.cv, lang)}
-            </a>
-          ) : (
-            <a class="btn btn-secondary" href="#contact">
-              {t(hero.secondary, lang)}
-            </a>
-          )
-        }
       </div>
 
-      <div class="hero-meta">
-        <ul class="socials" role="list">
+      <ul class="socials" role="list">
+        {socials.map((s) => (
           <li>
-            <a href={person.links.linkedin.href} target="_blank" rel="noopener" aria-label={`LinkedIn ${t(ui.newTab, lang)}`}>
-              <Icon name="linkedin" />
+            <a href={s.href} target="_blank" rel="noopener">
+              <Icon name={s.icon} />
+              <span class="sr-only">{s.name} {t(ui.newTab, lang)}</span>
             </a>
           </li>
-          <li>
-            <a href={person.links.github.href} target="_blank" rel="noopener" aria-label={`GitHub ${t(ui.newTab, lang)}`}>
-              <Icon name="github" />
-            </a>
-          </li>
-          <li>
-            <a href={person.links.kaggle.href} target="_blank" rel="noopener" aria-label={`Kaggle ${t(ui.newTab, lang)}`}>
-              <Icon name="kaggle" />
-            </a>
-          </li>
-        </ul>
-        <p class="availability">
-          <span class="pulse" aria-hidden="true"></span>
-          <span>
-            {t(hero.availability, lang)}
-            {person.workModel && <span class="muted"> · {t(person.workModel, lang)}</span>}
-          </span>
-        </p>
+        ))}
+      </ul>
+    </div>
+
+    <figure class="photo-card">
+      <div class="photo-frame">
+        <Image
+          src={profile}
+          alt={person.name}
+          widths={[320, 480, 640]}
+          sizes="(max-width: 860px) 1px, 340px"
+          class="photo"
+          loading="eager"
+          fetchpriority="high"
+        />
+        <span class="pill pill-live photo-status"><span class="status-dot pulse"></span>{t(hero.availability, lang)}</span>
       </div>
-    </div>
-
-    <div class="hero-visual">
-      <InferencePanel lang={lang} />
-    </div>
-  </div>
-
-  <div class="container">
-    <ul class="highlights" role="list">
-      {
-        hero.highlights.map((h, i) => (
-          <li>
-            <a href={h.href} class="highlight detect" data-track={h.track ?? undefined}>
-              <span class="hl-id meta" aria-hidden="true">
-                <span class="hl-swatch" aria-hidden="true" />
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <span class="hl-text">{t(h.text, lang)}</span>
-              <Icon name="arrow-down" class="icon hl-arrow" />
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+      <figcaption class="photo-caption">
+        {person.location && (
+          <span><Icon name="pin" class="icon" />{t(person.location, lang)}</span>
+        )}
+        {person.workModel && (
+          <span><Icon name="globe" class="icon" />{t(person.workModel, lang)}</span>
+        )}
+      </figcaption>
+    </figure>
   </div>
 </section>
 
 <style>
   .hero {
     position: relative;
-    padding-bottom: clamp(24px, 4vw, 48px);
-    margin-top: calc(-1 * var(--nav-h));
-    padding-top: calc(var(--nav-h) + clamp(32px, 5vw, 64px));
-    overflow: hidden;
+    padding-top: clamp(32px, 6vw, 88px);
+    padding-bottom: clamp(40px, 5vw, 64px);
   }
-  .hero-grid-bg {
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(var(--grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size: 24px 24px;
-    mask-image: radial-gradient(ellipse 80% 70% at 70% 30%, #000 20%, transparent 75%);
-    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 70% 30%, #000 20%, transparent 75%);
-    pointer-events: none;
-  }
-  .hero-inner {
-    position: relative;
+  .hero-grid {
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: clamp(32px, 5vw, 72px);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 16px;
     align-items: center;
+  }
+  .copy {
+    grid-column: 1 / span 7;
+  }
+  .photo-card {
+    grid-column: 9 / span 4;
+  }
+
+  .mobile-id {
+    display: none;
   }
   .eyebrow {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    color: var(--accent);
-    font-size: 0.875rem;
     margin-bottom: 20px;
-  }
-  .eyebrow .dot {
-    width: 6px;
-    height: 6px;
-    background: var(--accent);
-    border-radius: 1px;
-  }
-  .name {
-    font-size: var(--fs-display);
-    font-weight: 600;
-    line-height: 1.02;
-    letter-spacing: -0.035em;
-  }
-  .name span {
-    display: block;
-  }
-  .name-last {
-    color: var(--muted);
-  }
-  .headline {
-    margin-top: 28px;
-    font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem);
-    font-weight: 550;
-    line-height: 1.3;
-    letter-spacing: -0.015em;
-    max-width: 28ch;
-  }
-  .sub {
-    margin-top: 14px;
-    max-width: 54ch;
-    color: var(--muted);
-    font-size: var(--fs-lead);
-    line-height: 1.55;
-  }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 32px;
-  }
-  .hero-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 16px 24px;
-    margin-top: 28px;
-  }
-  .socials {
-    display: flex;
-    gap: 4px;
-  }
-  .socials a {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    color: var(--muted);
-    border-radius: var(--radius);
-    transition: color 160ms var(--ease-out), background-color 160ms var(--ease-out);
-  }
-  .socials a:hover {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--accent);
-    background: var(--raised);
   }
-  .availability {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 10px;
-    font-size: 0.875rem;
-    color: var(--text);
-  }
-  .pulse {
-    position: relative;
+  .eyebrow::before {
+    content: "";
     width: 8px;
     height: 8px;
     border-radius: 50%;
     background: var(--accent);
-    flex: none;
-    transform: translateY(-1px);
+  }
+  .name {
+    font-size: var(--fs-display);
+    font-weight: 650;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    font-variation-settings: "opsz" 96;
+  }
+  .headline {
+    margin-top: 24px;
+    max-width: 22ch;
+    font-family: var(--font-display);
+    font-size: clamp(1.375rem, 1.1rem + 1.1vw, 2rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .em {
+    background-image: linear-gradient(var(--accent), var(--accent));
+    background-size: 100% 0.12em;
+    background-position: 0 92%;
+    background-repeat: no-repeat;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .sub {
+    margin-top: 16px;
+    max-width: 52ch;
+    font-size: var(--fs-lead);
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  .socials {
+    display: flex;
+    gap: 4px;
+    margin-top: 24px;
+    margin-left: -10px;
+  }
+  .socials a {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--muted);
+    border-radius: var(--r-btn);
+    transition:
+      color 120ms var(--ease-out),
+      background-color 120ms var(--ease-out);
+  }
+  .socials a:hover {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+  .socials :global(.icon) {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Photo card */
+  .photo-frame {
+    position: relative;
+    padding: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-cell);
+    box-shadow: var(--shadow-lift);
+    transform: rotate(1.5deg);
+    transition: transform 320ms var(--ease-out);
+  }
+  .photo-card:hover .photo-frame {
+    transform: none;
+  }
+  .photo-frame :global(.photo) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 30%;
+    border-radius: calc(var(--r-cell) - 8px);
+  }
+  .photo-status {
+    position: absolute;
+    left: 20px;
+    bottom: 20px;
+    background: color-mix(in oklab, var(--surface), transparent 8%);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 16px -6px rgb(0 0 0 / 0.35);
   }
   .pulse::after {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    border: 1px solid var(--accent);
-    animation: pulse 2.4s var(--ease-out) 4;
+    border: 1px solid var(--signal);
+    animation: pulse 2.4s var(--ease-out) 3;
   }
   @keyframes pulse {
     from {
@@ -224,96 +242,75 @@ const { lang } = Astro.props;
       opacity: 0.9;
     }
     to {
-      transform: scale(2.8);
+      transform: scale(2.6);
       opacity: 0;
     }
   }
-
-  /* Highlights strip */
-  .highlights {
-    position: relative;
+  .photo-caption {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    margin-top: clamp(40px, 5vw, 64px);
+    gap: 6px;
+    margin-top: 20px;
+    padding-left: 8px;
+    font-size: var(--fs-small);
+    color: var(--muted);
   }
-  .highlight {
-    --detect-fill: var(--surface);
-    display: grid;
-    grid-template-rows: auto 1fr;
-    gap: 10px;
-    height: 100%;
-    padding: 18px 20px 20px;
-    text-decoration: none;
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow);
-  }
-  .hl-id {
+  .photo-caption span {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 8px;
   }
-  .hl-swatch {
-    width: 8px;
-    height: 8px;
-    background: var(--tc, var(--border-strong));
-    border-radius: 1px;
-  }
-  .hl-text {
-    font-weight: 550;
-    line-height: 1.35;
-    padding-right: 20px;
-  }
-  .hl-arrow {
-    position: absolute;
-    right: 16px;
-    bottom: 18px;
+  .photo-caption :global(.icon) {
     width: 16px;
     height: 16px;
-    color: var(--muted);
-    transition: transform 200ms var(--ease-out), color 160ms var(--ease-out);
-  }
-  .highlight:hover .hl-arrow,
-  .highlight:focus-visible .hl-arrow {
-    color: var(--accent);
-    transform: translateY(3px);
+    flex: none;
+    margin-top: 0.15em;
   }
 
-  @media (max-width: 960px) {
-    .hero-inner {
-      grid-template-columns: minmax(0, 1fr);
+  @media (max-width: 1100px) {
+    .copy {
+      grid-column: 1 / span 8;
     }
-    .hero-visual {
-      width: 100%;
-      max-width: 600px;
-      margin-inline: auto;
+    .photo-card {
+      grid-column: 9 / span 4;
     }
-    .highlights {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (max-width: 860px) {
+    .copy,
+    .photo-card {
+      grid-column: 1 / -1;
+    }
+    .photo-card {
+      display: none;
+    }
+    .mobile-id {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .mobile-id :global(.mobile-photo) {
+      width: 88px;
+      height: 88px;
+      object-fit: cover;
+      object-position: 50% 28%;
+      border-radius: var(--r-card);
+      border: 1px solid var(--border);
+      transform: rotate(-2deg);
+    }
+    .mobile-id .pill {
+      white-space: normal;
+    }
+    .headline {
+      max-width: 26ch;
     }
   }
   @media (max-width: 520px) {
-    .highlights {
-      grid-template-columns: 1fr;
-      gap: 8px;
+    .actions .btn-primary,
+    .actions .btn-secondary {
+      flex: 1 1 100%;
     }
-    .highlight {
-      grid-template-columns: auto 1fr;
-      grid-template-rows: none;
-      align-items: center;
-      gap: 14px;
-      padding: 14px 44px 14px 16px;
-    }
-    .hl-text {
-      padding-right: 0;
-    }
-    .hl-arrow {
-      top: 50%;
-      bottom: auto;
-      margin-top: -8px;
-    }
-    .actions .btn {
-      flex: 1 1 auto;
+    .actions .btn-ghost {
+      margin-inline: auto;
     }
   }
 </style>

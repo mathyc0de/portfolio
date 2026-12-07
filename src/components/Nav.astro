@@ -14,14 +14,15 @@ const links = [
   { href: "#about", label: ui.nav.about },
   { href: "#contact", label: ui.nav.contact },
 ];
-const other: Lang = lang === "en" ? "pt" : "en";
+const cvHref = person.cvUrl ? withBase(t(person.cvUrl, lang)) : null;
 ---
 
+<div class="nav-sentinel" data-nav-sentinel aria-hidden="true"></div>
 <header class="nav" data-nav>
   <div class="container nav-inner">
-    <a class="brand" href="#top" aria-label={person.name}>
-      <span class="brand-mark" aria-hidden="true">{person.monogram}</span>
-      <span class="brand-name">{person.name}</span>
+    <a class="brand" href="#top">
+      <span class="wordmark" aria-hidden="true">mps</span><span class="brand-dot" aria-hidden="true"></span>
+      <span class="sr-only">{person.name}</span>
     </a>
 
     <nav class="nav-links" aria-label={t(ui.nav.primary, lang)} id="nav-menu" data-menu>
@@ -32,18 +33,31 @@ const other: Lang = lang === "en" ? "pt" : "en";
           </li>
         ))}
       </ul>
+      {cvHref && (
+        <a class="btn btn-primary sheet-cv" href={cvHref} target="_blank" rel="noopener">
+          <Icon name="file" />
+          {t(ui.nav.cv, lang)} (PDF)
+          <span class="sr-only">{t(ui.newTab, lang)}</span>
+        </a>
+      )}
     </nav>
 
     <div class="nav-actions">
-      {person.cvUrl && (
-        <a class="btn btn-secondary nav-cv" href={withBase(t(person.cvUrl, lang))} target="_blank" rel="noopener">
+      {cvHref && (
+        <a class="btn btn-secondary nav-cv" href={cvHref} target="_blank" rel="noopener">
+          <Icon name="file" />
           {t(ui.nav.cv, lang)}
+          <span class="sr-only">{t(ui.newTab, lang)}</span>
         </a>
       )}
-      <div class="lang" role="group" aria-label={t(ui.language, lang)}>
-        <a href={homeFor("en")} hreflang="en" aria-current={lang === "en" ? "true" : undefined}>EN<span class="sr-only"> – {t(ui.readEn, lang)}</span></a>
-        <a href={homeFor("pt")} hreflang="pt-BR" aria-current={lang === "pt" ? "true" : undefined}>PT<span class="sr-only"> – {t(ui.readPt, lang)}</span></a>
-      </div>
+      <nav class="lang" aria-label={t(ui.language, lang)} data-lang={lang}>
+        <a href={homeFor("en")} hreflang="en" lang="en" aria-current={lang === "en" ? "page" : undefined}>
+          EN<span class="sr-only"> – {t(ui.readEn, lang)}</span>
+        </a>
+        <a href={homeFor("pt")} hreflang="pt-BR" lang="pt-BR" aria-current={lang === "pt" ? "page" : undefined}>
+          PT<span class="sr-only"> – {t(ui.readPt, lang)}</span>
+        </a>
+      </nav>
       <button
         class="icon-btn theme-toggle"
         type="button"
@@ -73,6 +87,14 @@ const other: Lang = lang === "en" ? "pt" : "en";
 </header>
 
 <style>
+  .nav-sentinel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 8px;
+    pointer-events: none;
+  }
   .nav {
     position: sticky;
     top: 0;
@@ -86,8 +108,8 @@ const other: Lang = lang === "en" ? "pt" : "en";
   .nav.scrolled {
     background: var(--nav-bg);
     border-bottom-color: var(--border);
-    backdrop-filter: blur(12px) saturate(140%);
-    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(150%);
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
   }
   .nav-inner {
     height: 100%;
@@ -97,126 +119,151 @@ const other: Lang = lang === "en" ? "pt" : "en";
   }
   .brand {
     display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    text-decoration: none;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    align-items: baseline;
+    gap: 3px;
     margin-right: auto;
+    padding: 4px 2px;
+    text-decoration: none;
   }
-  .brand-mark {
-    display: inline-grid;
-    place-items: center;
-    height: 30px;
-    padding: 0 8px;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    color: var(--accent);
-    border: 1.5px solid var(--accent);
-    border-radius: var(--radius);
+  .wordmark {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
   }
-  .brand-name {
-    font-size: 0.9375rem;
+  .brand-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    transition: transform 200ms var(--ease-out);
   }
+  .brand:hover .brand-dot {
+    transform: scale(1.4);
+  }
+
   .nav-links ul {
     display: flex;
-    gap: 4px;
+    gap: 2px;
   }
-  .nav-links a {
-    position: relative;
+  .nav-links a[data-navlink] {
     display: block;
     padding: 8px 12px;
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     font-weight: 500;
     color: var(--muted);
     text-decoration: none;
-    transition: color 160ms var(--ease-out);
+    border-radius: var(--r-btn);
+    transition:
+      color 120ms var(--ease-out),
+      background-color 120ms var(--ease-out);
   }
-  .nav-links a:hover,
-  .nav-links a[aria-current="true"] {
+  .nav-links a[data-navlink]:hover {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+  .nav-links a[data-navlink].is-active {
     color: var(--text);
   }
-  .nav-links a::after {
+  .nav-links a[data-navlink].is-active::before {
     content: "";
-    position: absolute;
-    left: 12px;
-    right: 12px;
-    bottom: 2px;
-    height: 2px;
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    margin-right: 7px;
+    vertical-align: 0.18em;
+    border-radius: 50%;
     background: var(--accent);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 220ms var(--ease-out);
   }
-  .nav-links a[aria-current="true"]::after {
-    transform: scaleX(1);
+  .sheet-cv {
+    display: none;
   }
+
   .nav-actions {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
   }
   .nav-cv {
-    min-height: 34px;
+    min-height: 40px;
     padding: 0 14px;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
   }
+  .nav-cv :global(.icon) {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Segmented EN|PT with a sliding thumb under the active link. */
   .lang {
-    display: inline-flex;
-    height: 34px;
-    padding: 2px;
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 40px;
+    padding: 3px;
     border: 1px solid var(--border-strong);
     border-radius: 999px;
   }
+  .lang::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc(50% - 3px);
+    border-radius: 999px;
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--border);
+    transition: transform 200ms var(--ease-out);
+  }
+  .lang[data-lang="pt"]::before {
+    transform: translateX(100%);
+  }
   .lang a {
+    position: relative;
     display: grid;
     place-items: center;
-    min-width: 34px;
+    min-width: 36px;
     padding: 0 8px;
     border-radius: 999px;
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: 0.04em;
     color: var(--muted);
     text-decoration: none;
-    transition:
-      background-color 160ms var(--ease-out),
-      color 160ms var(--ease-out);
+    transition: color 120ms var(--ease-out);
   }
-  .lang a:hover {
+  .lang a:hover,
+  .lang a[aria-current="page"] {
     color: var(--text);
   }
-  .lang a[aria-current="true"] {
-    background: var(--raised);
-    color: var(--text);
-  }
+
   .icon-btn {
     display: inline-grid;
     place-items: center;
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     padding: 0;
     background: transparent;
     border: 1px solid var(--border-strong);
     border-radius: 999px;
     cursor: pointer;
     transition:
-      border-color 160ms var(--ease-out),
-      color 160ms var(--ease-out);
+      border-color 120ms var(--ease-out),
+      color 120ms var(--ease-out);
   }
   .icon-btn:hover {
     border-color: var(--accent);
     color: var(--accent);
   }
   .icon-btn :global(.icon) {
-    width: 17px;
-    height: 17px;
+    width: 18px;
+    height: 18px;
     grid-area: 1 / 1;
     transition:
-      transform 300ms var(--ease-out),
+      transform 200ms var(--ease-out),
       opacity 200ms var(--ease-out);
   }
   /* Show the icon of the theme you'd switch TO. */
@@ -238,24 +285,34 @@ const other: Lang = lang === "en" ? "pt" : "en";
     opacity: 0;
   }
 
-  @media (max-width: 1080px) {
-    .brand-name {
-      display: none;
+  @media (max-width: 960px) {
+    .nav-links a[data-navlink] {
+      padding-inline: 9px;
     }
   }
-  @media (max-width: 860px) {
+  @media (max-width: 900px) {
+    .nav-cv {
+      display: none;
+    }
     .menu-toggle {
       display: inline-grid;
     }
     :global(html.menu-open) {
       overflow: hidden;
     }
+    :global(html.menu-open) .nav {
+      background: var(--bg);
+      border-bottom-color: var(--border);
+    }
     .nav-links {
       position: fixed;
       inset: var(--nav-h) 0 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      padding: 16px var(--gutter) 32px;
       background: var(--bg);
-      border-bottom: 1px solid var(--border);
-      padding: 8px var(--gutter) 24px;
+      overflow-y: auto;
       visibility: hidden;
       opacity: 0;
       transform: translateY(-8px);
@@ -276,19 +333,26 @@ const other: Lang = lang === "en" ? "pt" : "en";
       flex-direction: column;
       gap: 0;
     }
-    .nav-links a {
-      padding: 14px 0;
-      font-size: 1.125rem;
+    .nav-links a[data-navlink] {
+      padding: 16px 4px;
+      font-family: var(--font-display);
+      font-size: 1.625rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
       border-bottom: 1px solid var(--border);
+      border-radius: 0;
     }
-    .nav-links a::after {
-      display: none;
-    }
-    .nav-links a[aria-current="true"] {
+    .nav-links a[data-navlink]:hover {
+      background: none;
       color: var(--accent);
     }
+    .sheet-cv {
+      display: inline-flex;
+      align-self: flex-start;
+    }
   }
-  @media (max-width: 420px) {
+  @media (max-width: 380px) {
     .nav-actions {
       gap: 6px;
     }
@@ -297,46 +361,49 @@ const other: Lang = lang === "en" ? "pt" : "en";
 
 <script>
   const nav = document.querySelector<HTMLElement>("[data-nav]")!;
-  const onScroll = () => nav.classList.toggle("scrolled", window.scrollY > 24);
-  onScroll();
-  window.addEventListener("scroll", onScroll, { passive: true });
+  const sentinel = document.querySelector<HTMLElement>("[data-nav-sentinel]");
+  if (sentinel && "IntersectionObserver" in window) {
+    new IntersectionObserver(([e]) => nav.classList.toggle("scrolled", !e.isIntersecting)).observe(sentinel);
+  }
 
-  // Theme toggle
-  const themeBtn = document.querySelector<HTMLButtonElement>("[data-theme-toggle]")!;
+  // Theme toggle (every [data-theme-toggle] button on the page)
   const root = document.documentElement;
+  const themeBtns = [...document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]")];
   const syncThemeLabel = () => {
     const isDark = root.dataset.theme !== "light";
-    themeBtn.setAttribute("aria-label", (isDark ? themeBtn.dataset.labelLight : themeBtn.dataset.labelDark) ?? "");
+    themeBtns.forEach((b) => b.setAttribute("aria-label", (isDark ? b.dataset.labelLight : b.dataset.labelDark) ?? ""));
   };
   syncThemeLabel();
-  themeBtn.addEventListener("click", () => {
-    const next = root.dataset.theme === "light" ? "dark" : "light";
-    const apply = () => {
-      root.dataset.theme = next;
-      syncThemeLabel();
-    };
-    try {
-      localStorage.setItem("theme", next);
-    } catch {}
-    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-    if (doc.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      doc.startViewTransition(apply);
-    } else {
-      apply();
-    }
-  });
+  themeBtns.forEach((btn) =>
+    btn.addEventListener("click", () => {
+      const next = root.dataset.theme === "light" ? "dark" : "light";
+      const apply = () => {
+        root.dataset.theme = next;
+        syncThemeLabel();
+      };
+      try {
+        localStorage.setItem("theme", next);
+      } catch {}
+      const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+      if (doc.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        doc.startViewTransition(apply);
+      } else {
+        apply();
+      }
+    })
+  );
 
-  // Mobile menu
+  // Mobile menu sheet
   const menuBtn = document.querySelector<HTMLButtonElement>("[data-menu-toggle]")!;
   const menu = document.querySelector<HTMLElement>("[data-menu]")!;
-  const main = document.getElementById("main");
+  const outside = [document.getElementById("main"), document.querySelector<HTMLElement>("footer")];
   const setMenu = (open: boolean) => {
     menu.classList.toggle("open", open);
-    document.documentElement.classList.toggle("menu-open", open);
-    if (main) main.inert = open;
-    if (open) menu.querySelector<HTMLAnchorElement>("a")?.focus();
+    root.classList.toggle("menu-open", open);
+    outside.forEach((el) => el && (el.inert = open));
     menuBtn.setAttribute("aria-expanded", String(open));
     menuBtn.setAttribute("aria-label", (open ? menuBtn.dataset.labelClose : menuBtn.dataset.labelOpen) ?? "");
+    if (open) menu.querySelector<HTMLAnchorElement>("a")?.focus();
   };
   menuBtn.addEventListener("click", () => setMenu(menuBtn.getAttribute("aria-expanded") !== "true"));
   menu.addEventListener("click", (e) => {
@@ -348,8 +415,11 @@ const other: Lang = lang === "en" ? "pt" : "en";
       menuBtn.focus();
     }
   });
+  matchMedia("(min-width: 901px)").addEventListener("change", (e) => {
+    if (e.matches) setMenu(false);
+  });
 
-  // Active section highlight
+  // Active section highlight (visual only)
   const navLinks = [...document.querySelectorAll<HTMLAnchorElement>("[data-navlink]")];
   const sections = navLinks
     .map((a) => document.querySelector<HTMLElement>(a.getAttribute("href")!))
@@ -358,11 +428,8 @@ const other: Lang = lang === "en" ? "pt" : "en";
     (entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
-        const id = entry.target.id === "top" ? "" : `#${entry.target.id}`;
-        navLinks.forEach((a) => {
-          if (a.getAttribute("href") === id) a.setAttribute("aria-current", "true");
-          else a.removeAttribute("aria-current");
-        });
+        const id = `#${entry.target.id}`;
+        navLinks.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === id));
       }
     },
     { rootMargin: "-45% 0px -50% 0px" }

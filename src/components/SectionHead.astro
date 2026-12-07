@@ -1,16 +1,15 @@
 ---
 interface Props {
-  index: string;
-  label: string;
-  title?: string;
+  kicker: string;
+  title: string;
   lead?: string;
   id: string;
 }
-const { index, label, title, lead, id } = Astro.props;
+const { kicker, title, lead, id } = Astro.props;
 ---
 
 <header class="section-head reveal">
-  <p class="section-index" aria-hidden="true"><span class="num">{index}</span> / {label}</p>
-  <h2 class="section-title" id={`${id}-title`}>{title ?? label}</h2>
+  <p class="kicker">{kicker}</p>
+  <h2 class="section-title" id={`${id}-title`}>{title}</h2>
   {lead && <p class="section-lead">{lead}</p>}
 </header>

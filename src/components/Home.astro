@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import Nav from "./Nav.astro";
 import Hero from "./Hero.astro";
+import Glance from "./Glance.astro";
 import Experience from "./Experience.astro";
 import Projects from "./Projects.astro";
 import Skills from "./Skills.astro";
@@ -21,6 +22,7 @@ const { lang } = Astro.props;
   <Nav lang={lang} />
   <main id="main">
     <Hero lang={lang} />
+    <Glance lang={lang} />
     <Experience lang={lang} />
     <Projects lang={lang} />
     <Skills lang={lang} />
@@ -45,7 +47,7 @@ const { lang } = Astro.props;
           }
         }
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+      { rootMargin: "0px 0px -6% 0px", threshold: 0.06 }
     );
     items.forEach((el) => io.observe(el));
   }

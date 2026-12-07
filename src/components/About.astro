@@ -1,6 +1,6 @@
 ---
 import SectionHead from "./SectionHead.astro";
-import { about, person, sections, tracks, ui, t, type Lang } from "../data/content";
+import { about, person, sections, ui, t, type Lang } from "../data/content";
 
 interface Props {
   lang: Lang;
@@ -8,47 +8,33 @@ interface Props {
 const { lang } = Astro.props;
 const s = sections.about;
 const facts = [
-  ...about.facts,
   ...(person.education ? [{ label: { en: "Education", pt: "Formação" }, value: person.education }] : []),
   ...(person.location ? [{ label: { en: "Based in", pt: "Localização" }, value: person.location }] : []),
   ...(person.workModel ? [{ label: { en: "Work model", pt: "Modelo de trabalho" }, value: person.workModel }] : []),
+  ...about.facts,
 ];
 ---
 
 <section class="section" id="about" aria-labelledby="about-title">
   <div class="container">
-    <SectionHead id="about" index={s.index} label={t(s.title, lang)} />
+    <SectionHead id="about" kicker={t(s.kicker, lang)} title={t(s.title, lang)} />
     <div class="layout">
       <div class="prose reveal">
         {about.paragraphs.map((p) => <p set:html={t(p, lang)} />)}
       </div>
 
-      <aside class="side reveal" style="--i:1">
+      <aside class="facts-card reveal" style="--i:1" aria-labelledby="facts-title">
+        <h3 class="meta" id="facts-title">{t(ui.facts, lang)}</h3>
         <dl class="facts">
           {
             facts.map((f) => (
               <div class="fact">
-                <dt class="meta">{t(f.label, lang)}</dt>
+                <dt>{t(f.label, lang)}</dt>
                 <dd>{t(f.value, lang)}</dd>
               </div>
             ))
           }
         </dl>
-        <div class="focus detect">
-          <p class="meta">{t(ui.tracksHere, lang)}</p>
-          <ul role="list">
-            {
-              tracks.map((tr) => (
-                <li>
-                  <a href={tr.href} class="track" data-track={tr.id}>
-                    <span class="tid">{tr.id}</span> {t(tr.label, lang)}
-                  </a>
-                  <p class="track-desc">{t(tr.desc, lang)}</p>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
       </aside>
     </div>
   </div>
@@ -57,16 +43,17 @@ const facts = [
 <style>
   .layout {
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: clamp(32px, 6vw, 80px);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 16px;
     align-items: start;
   }
   .prose {
+    grid-column: 1 / span 7;
     display: grid;
-    gap: 18px;
+    gap: 20px;
+    max-width: 62ch;
     font-size: var(--fs-lead);
     line-height: 1.6;
-    max-width: 64ch;
   }
   .prose p {
     color: var(--muted);
@@ -78,47 +65,44 @@ const facts = [
     color: var(--text);
     font-weight: 600;
   }
+  .facts-card {
+    grid-column: 8 / span 5;
+    padding: 24px clamp(20px, 2.4vw, 28px) 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    box-shadow: var(--shadow-card);
+  }
   .facts {
     display: grid;
-    border-top: 1px solid var(--border);
+    margin-top: 12px;
   }
   .fact {
     display: grid;
-    gap: 4px;
+    gap: 2px;
     padding: 14px 0;
-    border-bottom: 1px solid var(--border);
+  }
+  .fact + .fact {
+    border-top: 1px solid var(--border);
+  }
+  .fact dt {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--muted);
   }
   .fact dd {
     margin: 0;
-  }
-  .focus {
-    --detect-fill: var(--surface);
-    margin-top: 24px;
-    padding: 18px 20px 20px;
-    border: 1px solid var(--border);
-  }
-  .focus ul {
-    display: grid;
-    gap: 14px;
-    margin-top: 14px;
-  }
-  .track-desc {
-    margin-top: 2px;
-    padding-left: 14px;
-    font-size: 0.875rem;
+    font-size: 0.9688rem;
+    font-weight: 500;
     line-height: 1.45;
-    color: var(--muted);
   }
-  .focus a {
-    text-decoration: none;
-  }
-  .focus a:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-  @media (max-width: 860px) {
-    .layout {
-      grid-template-columns: 1fr;
+  @media (max-width: 960px) {
+    .prose {
+      grid-column: 1 / span 12;
+    }
+    .facts-card {
+      grid-column: 1 / span 12;
+      max-width: 640px;
     }
   }
 </style>

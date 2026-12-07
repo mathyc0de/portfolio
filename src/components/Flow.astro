@@ -1,0 +1,284 @@
+---
+/**
+ * Flow strip: a system drawn as its real, ordered stages.
+ * Horizontal when its container is wide enough, vertical otherwise.
+ * A pimenta "packet" travels the rail while the strip is the one nearest
+ * the viewport centre (see the script below); nodes light as it passes.
+ */
+import { t, type FlowStage, type Lang } from "../data/content";
+
+interface Props {
+  stages: FlowStage[];
+  lang: Lang;
+  label: string;
+}
+const { stages, lang, label } = Astro.props;
+const n = stages.length;
+---
+
+<figure class="flow" data-flow style={`--n:${n}`}>
+  <div class="flow-track">
+    <span class="flow-packet" aria-hidden="true"></span>
+    <ol class="flow-nodes" role="list">
+      {stages.map((s, i) => (
+        <li style={`--i:${i}`}>
+          <span class="flow-dot" aria-hidden="true"></span>
+          <span class="flow-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+          <span class="flow-label">
+            <span class="flow-name">{t(s.name, lang)}</span>
+            {s.tool && <span class="flow-tool">{t(s.tool, lang)}</span>}
+          </span>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <figcaption class="sr-only">{label}</figcaption>
+</figure>
+
+<style>
+  .flow {
+    --g: 8px;
+    --dur: 4.2s;
+    --dot: 14px;
+    --col: calc((100cqi - (var(--n) - 1) * var(--g)) / var(--n));
+    --step: calc(var(--col) + var(--g));
+    container-type: inline-size;
+    margin: 0;
+  }
+  .flow-track {
+    position: relative;
+  }
+  .flow-nodes {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: var(--g);
+  }
+  .flow-nodes li {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 6px;
+    text-align: center;
+  }
+  /* Connector from this node's dot to the next one. */
+  .flow-nodes li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--dot) / 2);
+    left: 50%;
+    width: calc(100% + var(--g));
+    height: 1px;
+    background: var(--border-strong);
+  }
+  .flow-dot {
+    position: relative;
+    z-index: 1;
+    width: var(--dot);
+    height: var(--dot);
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--border-strong);
+    transition:
+      border-color 120ms var(--ease-out),
+      background-color 120ms var(--ease-out);
+  }
+  .flow-n {
+    margin-top: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .flow-label {
+    display: grid;
+    gap: 2px;
+  }
+  .flow-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--text);
+  }
+  .flow-tool {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.35;
+    color: var(--muted);
+  }
+
+  /* The packet: a short pimenta trail whose head sits on a node's dot. */
+  .flow-packet {
+    position: absolute;
+    z-index: 2;
+    top: calc(var(--dot) / 2 - 1.5px);
+    left: calc(var(--col) / 2 - 36px);
+    width: 36px;
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, transparent, var(--accent));
+    opacity: 0;
+    pointer-events: none;
+  }
+  .flow-packet::after {
+    content: "";
+    position: absolute;
+    right: -3px;
+    top: -2.5px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px 2px color-mix(in oklab, var(--accent), transparent 50%);
+  }
+  .flow[data-playing] .flow-packet {
+    animation: flow-packet var(--dur) linear infinite;
+  }
+  .flow[data-playing] .flow-dot {
+    animation: flow-node var(--dur) linear infinite;
+    animation-delay: calc(var(--i) / max(var(--n) - 1, 1) * 0.8 * var(--dur));
+  }
+  .flow[data-playing] .flow-name {
+    animation: flow-name var(--dur) linear infinite;
+    animation-delay: calc(var(--i) / max(var(--n) - 1, 1) * 0.8 * var(--dur));
+  }
+  @keyframes flow-packet {
+    0% {
+      transform: translateX(0);
+      opacity: 0;
+    }
+    4% {
+      opacity: 1;
+    }
+    80% {
+      transform: translateX(calc(var(--step) * (var(--n) - 1)));
+      opacity: 1;
+    }
+    92%,
+    100% {
+      transform: translateX(calc(var(--step) * (var(--n) - 1)));
+      opacity: 0;
+    }
+  }
+  @keyframes flow-node {
+    0%,
+    16% {
+      border-color: var(--accent);
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+    30%,
+    100% {
+      border-color: var(--border-strong);
+      background: var(--surface);
+      box-shadow: none;
+    }
+  }
+  @keyframes flow-name {
+    0%,
+    16% {
+      color: var(--accent);
+    }
+    30%,
+    100% {
+      color: var(--text);
+    }
+  }
+
+  /* Narrow containers: a vertical list; the rail runs down the left. */
+  @container (max-width: 519px) {
+    .flow-nodes {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+    .flow-nodes li {
+      grid-template-columns: var(--dot) 1.75rem minmax(0, 1fr);
+      justify-items: start;
+      align-items: center;
+      column-gap: 12px;
+      padding-block: 7px;
+      text-align: left;
+    }
+    .flow-nodes li:not(:last-child)::after {
+      top: 50%;
+      left: calc(var(--dot) / 2);
+      width: 1px;
+      height: 100%;
+    }
+    .flow-n {
+      margin-top: 0;
+    }
+    .flow-label {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 2px 10px;
+    }
+    .flow-packet {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flow-packet {
+      display: none;
+    }
+    .flow[data-playing] .flow-dot,
+    .flow[data-playing] .flow-name {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  // One shared observer: only the strip nearest the viewport centre plays.
+  const flows = [...document.querySelectorAll<HTMLElement>("[data-flow]")];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const visible = new Set<HTMLElement>();
+  let current: HTMLElement | null = null;
+  const pick = () => {
+    let best: HTMLElement | null = null;
+    let bestD = Infinity;
+    if (!reduce.matches) {
+      const mid = innerHeight / 2;
+      for (const el of visible) {
+        const r = el.getBoundingClientRect();
+        const d = Math.abs(r.top + r.height / 2 - mid);
+        if (d < bestD) [best, bestD] = [el, d];
+      }
+    }
+    if (best === current) return;
+    current?.removeAttribute("data-playing");
+    best?.setAttribute("data-playing", "");
+    current = best;
+  };
+  if ("IntersectionObserver" in window && flows.length) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const el = e.target as HTMLElement;
+          if (e.intersectionRatio >= 0.4) visible.add(el);
+          else visible.delete(el);
+        }
+        pick();
+      },
+      { threshold: [0, 0.2, 0.4, 0.6, 0.8, 1] }
+    );
+    flows.forEach((f) => io.observe(f));
+    let raf = 0;
+    addEventListener(
+      "scroll",
+      () => {
+        if (visible.size < 2 || raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          pick();
+        });
+      },
+      { passive: true }
+    );
+    reduce.addEventListener("change", pick);
+  }
+</script>
