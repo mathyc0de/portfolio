@@ -2,6 +2,10 @@
 
 **Branch:** `redesign`. Ela não foi mergeada na `main`: o merge publica o site automaticamente, então essa decisão é sua.
 
+> **Push:** se `git log origin/redesign` não existir, o push automático não passou (a verificação de permissões do terminal falhou repetidamente durante a noite). Os commits estão salvos localmente; rode `git push -u origin redesign`.
+
+**Revisão independente:** um agente revisor testou o site em 360/390/820/1440 px, nos temas claro e escuro, em EN e PT, com teclado, leitor de tela e movimento reduzido. Os 9 problemas P0/P1 que ele apontou foram corrigidos no commit `fix: apply design review`.
+
 ## Como ver localmente
 
 ```bash
