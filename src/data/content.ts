@@ -10,23 +10,6 @@ export type Lang = "en" | "pt";
 export type L = { en: string; pt: string };
 export const l = (en: string, pt: string = en): L => ({ en, pt });
 
-/** Track IDs: one per practice area, reused across the whole page. */
-export type TrackId = "T01" | "T02" | "T03";
-export const tracks: { id: TrackId; label: L; short: L; href: string; desc: L }[] = [
-  {
-    id: "T01", label: l("Mobile", "Mobile"), short: l("Mobile"), href: "#projects",
-    desc: l("Flutter apps in production; native Android via Platform Channels.", "Apps Flutter em produção; Android nativo via Platform Channels."),
-  },
-  {
-    id: "T02", label: l("LLM backends", "Back-ends com LLM"), short: l("LLM"), href: "#exp-sophia",
-    desc: l("NestJS microservices with LLM agents (SophIA).", "Microsserviços NestJS com agentes de LLM (SophIA)."),
-  },
-  {
-    id: "T03", label: l("Computer vision", "Visão computacional"), short: l("Vision", "Visão"), href: "#exp-fishery",
-    desc: l("YOLO + ByteTrack pipeline for fishery video; pupil analysis (SafEye).", "Pipeline YOLO + ByteTrack para vídeo de pesca; análise pupilar (SafEye)."),
-  },
-];
-
 export const person = {
   name: "Matheus Pimenta Silveira",
   firstName: "Matheus",
@@ -91,23 +74,26 @@ export const ui = {
   newTab: l("(opens in a new tab)", "(abre em nova aba)"),
   pipeline: l("Pipeline"),
   backToTop: l("Back to top", "Voltar ao topo"),
-  builtWith: l("Built with Astro · Hosted on GitHub Pages", "Feito com Astro · Hospedado no GitHub Pages"),
-  panelLabel: l(
-    "Illustration: a photo of Matheus framed as a detection, next to three tracked point clusters, one for each focus area: mobile, LLM backends and computer vision.",
-    "Ilustração: uma foto de Matheus enquadrada como uma detecção, ao lado de três agrupamentos de pontos rastreados, um para cada área de foco: mobile, back-ends com LLM e visão computacional."
-  ),
-  focusAreas: l("Focus areas", "Áreas de foco"),
-  seeProjects: l("See projects", "Ver projetos"),
   getInTouch: l("Get in touch", "Entrar em contato"),
   also: l("Also", "Também"),
-  tracksHere: l("What I work on", "No que eu trabalho"),
+  stack: l("Stack"),
+  fig: l("Fig.", "Fig."),
+  /** Figure captions. Facts only: they restate what the image shows. */
+  portraitCaption: l("The author.", "O autor."),
+  portraitAlt: l("Portrait of Matheus Pimenta Silveira", "Retrato de Matheus Pimenta Silveira"),
+  colophonTitle: l("Colophon", "Colofão"),
+  colophon: l(
+    "Set in Newsreader, Geist and Geist Mono. The corner brackets come from the detection boxes in my computer vision work. Built with Astro, hosted on GitHub Pages.",
+    "Composto em Newsreader, Geist e Geist Mono. Os cantos em colchete vêm das caixas de detecção do meu trabalho em visão computacional. Feito com Astro, hospedado no GitHub Pages."
+  ),
 };
 
 export const hero = {
   eyebrow: l("Software Engineer · AI/ML", "Engenheiro de Software · IA/ML"),
+  /** May contain <em> for the italic emphasis. */
   headline: l(
-    "Software engineer building AI into real products.",
-    "Engenheiro de software que leva IA para produtos reais."
+    "Software engineer building AI into <em>real products</em>.",
+    "Engenheiro de software que leva IA para <em>produtos reais</em>."
   ),
   sub: l(
     "I build Flutter apps and LLM-powered backends, and do applied computer vision research at FURG.",
@@ -115,20 +101,23 @@ export const hero = {
   ),
   primary: l("See my work", "Ver meu trabalho"),
   secondary: l("Get in touch", "Entrar em contato"),
-  cv: l("Download CV", "Baixar currículo (EN)"),
+  cv: l("Download CV", "Baixar currículo"),
+  /** The CV PDF is in English for both locales. */
+  cvMeta: l("PDF · EN"),
   availability: l("Open to new opportunities", "Aberto a novas oportunidades"),
+  highlightsLabel: l("At a glance", "Em resumo"),
   highlights: [
-    { text: l("3+ years building with Flutter", "Mais de 3 anos com Flutter"), href: "#experience", track: "T01" as TrackId },
-    { text: l("AI app live on Google Play", "App com IA na Google Play"), href: "#project-granosi", track: "T02" as TrackId },
+    { label: l("Mobile"), text: l("3+ years building with Flutter", "Mais de 3 anos com Flutter"), href: "#experience" },
+    { label: l("Product", "Produto"), text: l("AI app live on Google Play", "App com IA na Google Play"), href: "#project-granosi" },
     {
-      text: l("CV pipeline architecture presented at MPU 2026", "Arquitetura de pipeline de visão apresentada na MPU 2026"),
+      label: l("Computer vision", "Visão computacional"),
+      text: l("Computer vision pipeline architecture presented at MPU 2026", "Arquitetura de pipeline de visão computacional apresentada na MPU 2026"),
       href: "#exp-fishery",
-      track: "T03" as TrackId,
     },
     {
+      label: l("Research", "Pesquisa"),
       text: l("Mobile app for a TRL 7 research project", "App mobile de um projeto de pesquisa TRL 7"),
       href: "#exp-safeye",
-      track: null,
     },
   ],
 };
@@ -142,12 +131,11 @@ export type Experience = {
   current: boolean;
   volunteer?: boolean;
   type: L;
-  tracks: TrackId[];
   summary: L;
   bullets: L[];
   tags: string[];
   pipeline?: L[];
-  media?: { video: string; poster: "safeye"; alt: L };
+  media?: { video: string; poster: "safeye"; alt: L; caption: L };
 };
 
 export const experience: Experience[] = [
@@ -159,7 +147,6 @@ export const experience: Experience[] = [
     period: l("Oct 2026 – Present", "out. 2026 – atual"),
     current: true,
     type: l("LLMs · Backend", "LLMs · Back-end"),
-    tracks: ["T02"],
     summary: l(
       "Backend microservices with LLM agents for an AI-assisted medical education platform. Professors generate simulated clinical cases, and students solve them with AI-assisted feedback.",
       "Microsserviços de back-end com agentes de LLM para uma plataforma de educação médica assistida por IA. Professores geram casos clínicos simulados, e estudantes os resolvem com feedback assistido por IA."
@@ -191,7 +178,6 @@ export const experience: Experience[] = [
     period: l("May 2026 – Present", "mai. 2026 – atual"),
     current: true,
     type: l("Computer Vision", "Visão Computacional"),
-    tracks: ["T03"],
     summary: l(
       "A modular computer vision pipeline that turns fishery operation videos into structured, per-specimen data.",
       "Pipeline modular de visão computacional que transforma vídeos de operações pesqueiras em dados estruturados por indivíduo."
@@ -228,7 +214,6 @@ export const experience: Experience[] = [
     period: l("Feb 2024 – Oct 2025", "fev. 2024 – out. 2025"),
     current: false,
     type: l("Mobile · Hardware · ML"),
-    tracks: ["T01", "T03"],
     summary: l(
       "Software team on SafEye, a TRL 7 project: a mobile app that detects anomalies in truck drivers' work-related condition through eye analysis (pupillary light reflex).",
       "Equipe de Software do SafEye, projeto TRL 7: um app mobile que detecta anomalias na condição laboral de motoristas de caminhão por análise ocular (reflexo pupilar à luz)."
@@ -255,6 +240,7 @@ export const experience: Experience[] = [
         "SafEye demo: an eye under infrared light with the pupil detected and outlined",
         "Demonstração do SafEye: um olho sob luz infravermelha com a pupila detectada e contornada"
       ),
+      caption: l("SafEye: pupil detected under infrared light.", "SafEye: pupila detectada sob luz infravermelha."),
     },
   },
 ];
@@ -268,9 +254,9 @@ export type Project = {
   stack: string[];
   image: "granosi" | "market";
   imageAlt: L;
+  caption: L;
   cta: { label: L; href: string };
   featured: boolean;
-  tracks: TrackId[];
 };
 
 export const projects: Project[] = [
@@ -289,12 +275,15 @@ export const projects: Project[] = [
       "Two Granosi screens: a guided writing exercise with AI grammar evaluation, and a gallery of AI conversation partners",
       "Duas telas do Granosi: um exercício de escrita guiada com avaliação gramatical por IA e uma galeria de parceiros de conversa com IA"
     ),
+    caption: l(
+      "Granosi on Android: a guided writing exercise and the gallery of AI conversation partners.",
+      "Granosi no Android: um exercício de escrita guiada e a galeria de parceiros de conversa com IA."
+    ),
     cta: {
       label: l("Get it on Google Play", "Baixar na Google Play"),
       href: "https://play.google.com/store/apps/details?id=com.mssoftware.translation_daybook",
     },
     featured: true,
-    tracks: ["T01", "T02"],
   },
   {
     id: "project-market",
@@ -311,18 +300,17 @@ export const projects: Project[] = [
       "Market Invoices screen showing an invoice with products, prices and total",
       "Tela do Market Invoices com uma nota de produtos, preços e total"
     ),
+    caption: l("Market Invoices: an invoice with products, prices and total.", "Market Invoices: uma nota com produtos, preços e total."),
     cta: { label: l("View repository", "Ver repositório"), href: "https://github.com/mathyc0de/market-invoices-app" },
     featured: false,
-    tracks: ["T01"],
   },
 ];
 
-export type SkillGroup = { name: L; track: TrackId | null; core: string[]; items: L[]; also?: string[] };
+export type SkillGroup = { name: L; core: string[]; items: L[]; also?: string[] };
 
 export const skills: SkillGroup[] = [
   {
     name: l("Machine Learning & Computer Vision", "Machine Learning e Visão Computacional"),
-    track: "T03",
     core: ["Python", "PyTorch", "Computer Vision"],
     items: [
       l("Python"),
@@ -338,7 +326,6 @@ export const skills: SkillGroup[] = [
   },
   {
     name: l("LLMs & Generative AI", "LLMs e IA Generativa"),
-    track: "T02",
     core: ["LLM Agents", "RAG & Embeddings"],
     items: [
       l("LLM Agents", "Agentes de LLM"),
@@ -351,7 +338,6 @@ export const skills: SkillGroup[] = [
   },
   {
     name: l("Mobile"),
-    track: "T01",
     core: ["Flutter", "Dart"],
     items: [
       l("Flutter"),
@@ -364,7 +350,6 @@ export const skills: SkillGroup[] = [
   },
   {
     name: l("Backend & Cloud", "Back-end e Cloud"),
-    track: null,
     core: ["NestJS", "Google Cloud Platform"],
     items: [
       l("TypeScript"),
@@ -381,7 +366,6 @@ export const skills: SkillGroup[] = [
   },
   {
     name: l("Engineering Practices", "Práticas de Engenharia"),
-    track: null,
     core: [],
     items: [l("Git"), l("CI/CD"), l("Clean Code"), l("Design Patterns"), l("Scrum")],
     also: ["C++", "C#", "Figma"],
@@ -404,9 +388,15 @@ export const about = {
       "Valorizo arquitetura sustentável: Clean Code, design patterns e sistemas modulares, em que cada etapa pode ser avaliada ou substituída de forma independente."
     ),
   ],
+  /** Verbatim from paragraph 1; set as a pull quote. */
+  pullQuote: l("Where production apps meet applied research.", "Onde apps em produção encontram pesquisa aplicada."),
+  labels: {
+    location: l("Based in", "Localização"),
+    workModel: l("Work model", "Modelo de trabalho"),
+    education: l("Education", "Formação"),
+  },
   facts: [
     { label: l("Languages", "Idiomas"), value: l("Portuguese (native) · English (full professional)", "Português (nativo) · Inglês (profissional completo)") },
-    { label: l("Focus", "Foco"), value: l("Software engineering · AI/ML", "Engenharia de software · IA/ML") },
     { label: l("Research home", "Pesquisa"), value: l("FURG · iTec FURG") },
   ],
 };
@@ -434,8 +424,8 @@ export const sections = {
     "Apps entregues: um disponível na Google Play e outro feito para um cliente real."
   ) },
   skills: { index: "03", title: l("Skills", "Habilidades"), lead: l(
-    "Grouped by the kind of work they're used for. Highlighted items are the ones I use most.",
-    "Agrupadas pelo tipo de trabalho em que são usadas. Os itens em destaque são os que mais uso."
+    "Grouped by the kind of work they're used for. Entries in bold are the ones I use most.",
+    "Agrupadas pelo tipo de trabalho em que são usadas. Os itens em negrito são os que mais uso."
   ) },
   about: { index: "04", title: l("About", "Sobre") },
   contact: { index: "05", title: l("Contact", "Contato") },

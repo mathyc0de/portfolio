@@ -1,55 +1,46 @@
 ---
 import SectionHead from "./SectionHead.astro";
-import { about, person, sections, tracks, ui, t, type Lang } from "../data/content";
+import { about, person, sections, t, type Lang } from "../data/content";
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const s = sections.about;
+const [first, ...rest] = about.paragraphs;
+type Fact = { label: { en: string; pt: string }; value: { en: string; pt: string }; wide?: boolean };
 const facts = [
+  person.location && { label: about.labels.location, value: person.location },
+  person.workModel && { label: about.labels.workModel, value: person.workModel },
   ...about.facts,
-  ...(person.education ? [{ label: { en: "Education", pt: "Formação" }, value: person.education }] : []),
-  ...(person.location ? [{ label: { en: "Based in", pt: "Localização" }, value: person.location }] : []),
-  ...(person.workModel ? [{ label: { en: "Work model", pt: "Modelo de trabalho" }, value: person.workModel }] : []),
-];
+  person.education && { label: about.labels.education, value: person.education, wide: true },
+].filter(Boolean) as Fact[];
 ---
 
 <section class="section" id="about" aria-labelledby="about-title">
   <div class="container">
-    <SectionHead id="about" index={s.index} label={t(s.title, lang)} />
+    <SectionHead id="about" index={s.index} title={t(s.title, lang)} />
+
     <div class="layout">
-      <div class="prose reveal">
-        {about.paragraphs.map((p) => <p set:html={t(p, lang)} />)}
+      <div class="copy">
+        <p class="first serif" set:html={t(first, lang)} />
+        {rest.map((p) => <p class="para prose" set:html={t(p, lang)} />)}
       </div>
 
-      <aside class="side reveal" style="--i:1">
-        <dl class="facts">
-          {
-            facts.map((f) => (
-              <div class="fact">
-                <dt class="meta">{t(f.label, lang)}</dt>
-                <dd>{t(f.value, lang)}</dd>
-              </div>
-            ))
-          }
-        </dl>
-        <div class="focus detect">
-          <p class="meta">{t(ui.tracksHere, lang)}</p>
-          <ul role="list">
-            {
-              tracks.map((tr) => (
-                <li>
-                  <a href={tr.href} class="track" data-track={tr.id}>
-                    <span class="tid">{tr.id}</span> {t(tr.label, lang)}
-                  </a>
-                  <p class="track-desc">{t(tr.desc, lang)}</p>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-      </aside>
+      <blockquote class="pull serif" aria-hidden="true">
+        <p>{t(about.pullQuote, lang)}</p>
+      </blockquote>
+
+      <dl class="facts">
+        {
+          facts.map((f) => (
+            <div class:list={["fact", { wide: f.wide }]}>
+              <dt class="label">{t(f.label, lang)}</dt>
+              <dd>{t(f.value, lang)}</dd>
+            </div>
+          ))
+        }
+      </dl>
     </div>
   </div>
 </section>
@@ -57,68 +48,101 @@ const facts = [
 <style>
   .layout {
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: clamp(32px, 6vw, 80px);
-    align-items: start;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-areas:
+      ". . . copy copy copy copy copy copy pull pull pull"
+      ". . . facts facts facts facts facts facts facts facts facts";
+    column-gap: var(--gutter);
   }
-  .prose {
-    display: grid;
-    gap: 18px;
-    font-size: var(--fs-lead);
-    line-height: 1.6;
-    max-width: 64ch;
+  .copy {
+    grid-area: copy;
   }
-  .prose p {
-    color: var(--muted);
+  .first {
+    font-size: var(--fs-lede);
+    font-weight: calc(400 + var(--serif-boost));
+    line-height: 1.38;
+    letter-spacing: -0.005em;
+    hyphens: manual;
   }
-  .prose p:first-child {
-    color: var(--text);
+  .first :global(strong) {
+    font-weight: calc(400 + var(--serif-boost));
+    font-style: italic;
   }
-  .prose :global(strong) {
-    color: var(--text);
+  .para {
+    margin-top: 20px;
+  }
+  .para :global(strong) {
     font-weight: 600;
   }
+  .copy .first + .para {
+    margin-top: 28px;
+  }
+
+  .pull {
+    grid-area: pull;
+    align-self: start;
+    margin-top: 8px;
+    padding-left: 20px;
+    border-left: 2px solid var(--accent);
+    font-size: clamp(1.375rem, 1.1rem + 0.9vw, 1.875rem);
+    font-style: italic;
+    font-weight: calc(400 + var(--serif-boost));
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+  .pull p::before {
+    content: "“";
+    color: var(--accent);
+  }
+  .pull p::after {
+    content: "”";
+    color: var(--accent);
+  }
+
   .facts {
+    grid-area: facts;
     display: grid;
-    border-top: 1px solid var(--border);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    margin-top: clamp(40px, 5vw, 64px);
+    border-top: 1px solid var(--text);
   }
   .fact {
     display: grid;
-    gap: 4px;
-    padding: 14px 0;
+    align-content: start;
+    gap: 6px;
+    padding-block: 16px;
     border-bottom: 1px solid var(--border);
   }
+  .fact.wide {
+    grid-column: 1 / -1;
+  }
   .fact dd {
-    margin: 0;
+    font-size: var(--fs-small);
+    line-height: 1.5;
   }
-  .focus {
-    --detect-fill: var(--surface);
-    margin-top: 24px;
-    padding: 18px 20px 20px;
-    border: 1px solid var(--border);
-  }
-  .focus ul {
-    display: grid;
-    gap: 14px;
-    margin-top: 14px;
-  }
-  .track-desc {
-    margin-top: 2px;
-    padding-left: 14px;
-    font-size: 0.875rem;
-    line-height: 1.45;
-    color: var(--muted);
-  }
-  .focus a {
-    text-decoration: none;
-  }
-  .focus a:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-  @media (max-width: 860px) {
+
+  @media (max-width: 1099px) {
     .layout {
-      grid-template-columns: 1fr;
+      grid-template-areas:
+        ". . . copy copy copy copy copy copy copy copy copy"
+        ". . . pull pull pull pull pull pull pull pull pull"
+        ". . . facts facts facts facts facts facts facts facts facts";
+    }
+    .pull {
+      margin-top: 40px;
+      max-width: 30ch;
+    }
+  }
+  @media (max-width: 819px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "copy" "pull" "facts";
+    }
+  }
+  @media (max-width: 519px) {
+    .facts {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

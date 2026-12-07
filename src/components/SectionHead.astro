@@ -1,16 +1,83 @@
 ---
+/** Magazine "department header": a full-width rule, the §-number in the margin column, then the title. */
 interface Props {
   index: string;
-  label: string;
-  title?: string;
+  title: string;
   lead?: string;
   id: string;
+  /** Margin-column label when it differs from the title. */
+  kicker?: string;
+  big?: boolean;
 }
-const { index, label, title, lead, id } = Astro.props;
+const { index, title, lead, id, kicker = title, big = false } = Astro.props;
 ---
 
-<header class="section-head reveal">
-  <p class="section-index" aria-hidden="true"><span class="num">{index}</span> / {label}</p>
-  <h2 class="section-title" id={`${id}-title`}>{title ?? label}</h2>
-  {lead && <p class="section-lead">{lead}</p>}
+<header class:list={["section-head", { big }]}>
+  <div class="rule" aria-hidden="true"></div>
+  <div class="row">
+    <p class="label kicker" aria-hidden="true"><span class="sec">§{index}</span> <span class="kicker-title">{kicker}</span></p>
+    <div class="titles">
+      <h2 class="title serif" id={`${id}-title`}>{title}</h2>
+      {lead && <p class="lead serif">{lead}</p>}
+    </div>
+  </div>
 </header>
+
+<style>
+  .section-head {
+    margin-bottom: clamp(48px, 6vw, 88px);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    padding-top: 14px;
+  }
+  .kicker {
+    grid-column: 1 / 4;
+    padding-top: 4px;
+  }
+  .sec {
+    color: var(--accent);
+  }
+  .titles {
+    grid-column: 4 / 13;
+  }
+  .title {
+    font-size: var(--fs-h2);
+    font-weight: calc(380 + var(--serif-boost));
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+  }
+  :global(:root[data-theme="dark"]) .title {
+    font-variation-settings: "opsz" 48;
+  }
+  .big .titles {
+    padding-top: 12px;
+  }
+  .big .title {
+    font-size: var(--fs-display);
+    font-weight: calc(360 + var(--serif-boost));
+    line-height: 0.96;
+    letter-spacing: -0.03em;
+  }
+  .lead {
+    margin-top: 16px;
+    max-width: 34ch;
+    font-size: var(--fs-lede);
+    font-style: italic;
+    font-weight: calc(400 + var(--serif-boost));
+    line-height: 1.3;
+    color: var(--muted);
+  }
+  @media (max-width: 819px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 20px;
+    }
+    .kicker,
+    .titles {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

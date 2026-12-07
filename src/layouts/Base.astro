@@ -1,4 +1,6 @@
 ---
+import "@fontsource-variable/newsreader/opsz.css";
+import "@fontsource-variable/newsreader/opsz-italic.css";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "../styles/global.css";
@@ -6,6 +8,8 @@ import { person, seo, t, type Lang } from "../data/content";
 import { homeFor, withBase } from "../lib/paths";
 import { getImage } from "astro:assets";
 import profile from "../assets/images/profile.jpeg";
+// Same hashed asset the @font-face rule points to, so the preload is reused.
+import serifLatin from "@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url";
 
 const profilePhoto = await getImage({ src: profile, width: 480, format: "jpeg" });
 
@@ -32,7 +36,7 @@ const jsonLd = {
 ---
 
 <!doctype html>
-<html lang={lang === "pt" ? "pt-BR" : "en"} data-theme="dark">
+<html lang={lang === "pt" ? "pt-BR" : "en"} data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -44,8 +48,9 @@ const jsonLd = {
     <link rel="alternate" hreflang="pt-BR" href={altPt} />
     <link rel="alternate" hreflang="x-default" href={altEn} />
     <link rel="icon" href={withBase("favicon.svg")} type="image/svg+xml" />
-    <meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5f3ee" media="(prefers-color-scheme: light)" />
+    <link rel="preload" href={serifLatin} as="font" type="font/woff2" crossorigin />
 
     <meta property="og:type" content="profile" />
     <meta property="og:url" content={canonical} />
@@ -72,7 +77,8 @@ const jsonLd = {
         d.classList.add("js");
         var s = null;
         try { s = localStorage.getItem("theme"); } catch (e) {}
-        var theme = s || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        // Stored choice, then the system, then light (the hero theme).
+        var theme = s || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
         d.dataset.theme = theme;
       })();
     </script>

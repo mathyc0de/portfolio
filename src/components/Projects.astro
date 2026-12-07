@@ -3,71 +3,63 @@ import { Image } from "astro:assets";
 import granosi from "../assets/images/granosi-screens.png";
 import market from "../assets/images/market.png";
 import SectionHead from "./SectionHead.astro";
+import Tracked from "./Tracked.astro";
 import Icon from "./Icon.astro";
-import { projects, sections, tracks, ui, t, type Lang } from "../data/content";
+import { projects, sections, ui, t, type Lang } from "../data/content";
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const s = sections.projects;
-const trackLabel = (id: string) => t(tracks.find((tr) => tr.id === id)!.short, lang);
+const images = { granosi, market };
+const trackName = (id: string) => (id === "project-granosi" ? "Granosi" : "Market Invoices");
 ---
 
 <section class="section" id="projects" aria-labelledby="projects-title">
   <div class="container">
-    <SectionHead id="projects" index={s.index} label={t(s.title, lang)} lead={t(s.lead, lang)} />
+    <SectionHead id="projects" index={s.index} title={t(s.title, lang)} lead={t(s.lead, lang)} />
 
-    <ul class="grid" role="list">
+    <ol class="spreads" role="list">
       {
         projects.map((p, i) => (
-          <li class="reveal" style={`--i:${i}`}>
-            <article class={`card detect${p.featured ? " featured" : ""}`} id={p.id} aria-labelledby={`${p.id}-h`}>
-              <div class={`media media-${p.image}`}>
-                {p.image === "granosi" ? (
-                  <div class="granosi">
+          <li>
+            <article class:list={["spread", { mirror: i % 2 === 1 }]} id={p.id} aria-labelledby={`${p.id}-h`}>
+              <figure class="plate-fig">
+                <Tracked label={`ID 0${i + 2} · ${trackName(p.id)}`}>
+                  <div class={`plate plate-${p.image}`}>
                     <Image
-                      src={granosi}
+                      src={images[p.image]}
                       alt={t(p.imageAlt, lang)}
-                      widths={[360, 540, 720, 960]}
-                      sizes="(max-width: 860px) 86vw, 460px"
-                      class="granosi-shot"
+                      widths={p.image === "granosi" ? [400, 600, 800, 1000] : [200, 300, 400, 560]}
+                      sizes={p.image === "granosi" ? "(max-width: 819px) 80vw, 460px" : "(max-width: 819px) 40vw, 220px"}
+                      class="shot"
                     />
                   </div>
-                ) : (
-                  <div class="phone">
-                    <Image
-                      src={market}
-                      alt={t(p.imageAlt, lang)}
-                      widths={[280, 420, 560]}
-                      sizes="(max-width: 860px) 60vw, 280px"
-                      class="phone-screen"
-                    />
-                  </div>
-                )}
-                <span class="label">
-                  {p.featured && <Icon name="play" class="icon label-icon" />}
-                  {t(p.label, lang)}
-                </span>
-              </div>
+                </Tracked>
+                <figcaption class="caption">
+                  <span class="fig">
+                    {t(ui.fig, lang)} {i + 2}
+                  </span>{" "}
+                  {t(p.caption, lang)}
+                </figcaption>
+              </figure>
 
-              <div class="body">
-                <ul class="card-tracks" role="list">
-                  {p.tracks.map((id) => (
-                    <li class="track" data-track={id}>
-                      <span class="tid">{id}</span> {trackLabel(id)}
-                    </li>
-                  ))}
-                </ul>
-                <h3 id={`${p.id}-h`} class="title">{t(p.name, lang)}</h3>
-                <p class="tagline">{t(p.tagline, lang)}</p>
+              <div class="text">
+                <p class="index serif" aria-hidden="true">
+                  0{i + 1}
+                </p>
+                <p class="label kind">{t(p.label, lang)}</p>
+                <h3 class="name serif" id={`${p.id}-h`}>
+                  {t(p.name, lang)}
+                </h3>
+                <p class="tagline serif">{t(p.tagline, lang)}</p>
                 <p class="desc">{t(p.body, lang)}</p>
-                <ul class="chips" role="list">
-                  {p.stack.map((tech) => (
-                    <li class="chip">{tech}</li>
-                  ))}
-                </ul>
-                <a class="link-arrow cta" href={p.cta.href} target="_blank" rel="noopener">
+                <p class="stack">
+                  <span class="label">{t(ui.stack, lang)}</span>
+                  <span class="stack-list">{p.stack.join(" / ")}</span>
+                </p>
+                <a class="link cta" href={p.cta.href} target="_blank" rel="noopener">
                   {t(p.cta.label, lang)}
                   <Icon name="arrow-up-right" class="icon" />
                   <span class="sr-only">{t(ui.newTab, lang)}</span>
@@ -77,182 +69,167 @@ const trackLabel = (id: string) => t(tracks.find((tr) => tr.id === id)!.short, l
           </li>
         ))
       }
-    </ul>
-
-    <a class="link-arrow next" href="#contact">
-      {t(ui.getInTouch, lang)}
-      <Icon name="arrow-down" class="icon" />
-    </a>
+    </ol>
   </div>
 </section>
 
 <style>
-  .grid {
+  .spreads {
     display: grid;
-    gap: 20px;
+    gap: clamp(72px, 9vw, 128px);
   }
-  .card {
-    --detect-fill: var(--surface);
-    position: relative;
+  .spread {
     display: grid;
-    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
-    width: 100%;
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow);
-  }
-  .card:not(.featured) {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  }
-  .media {
-    position: relative;
-    min-height: 340px;
-    margin: 10px;
-    overflow: hidden;
-    border-radius: var(--radius);
-    background-color: var(--raised);
-    background-image:
-      linear-gradient(var(--grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size: 20px 20px;
-  }
-  .media-granosi {
-    background-color: #04181e;
-    background-image:
-      radial-gradient(ellipse at 50% 30%, rgb(29 233 200 / 0.16), transparent 60%),
-      linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
-    background-size: auto, 20px 20px, 20px 20px;
-  }
-  /* Store screenshot peeking up from the bottom edge, like the phone frame. */
-  .granosi {
-    position: absolute;
-    left: 50%;
-    top: 48px;
-    width: min(88%, 460px);
-    transform: translateX(-50%);
-    transition: transform 400ms var(--ease-out);
-  }
-  .granosi :global(.granosi-shot) {
-    width: 100%;
-    height: auto;
-    border-radius: 14px 14px 0 0;
-    -webkit-mask-image: linear-gradient(#000 78%, transparent);
-    mask-image: linear-gradient(#000 78%, transparent);
-  }
-  .card:hover .granosi {
-    transform: translateX(-50%) translateY(-6px);
-  }
-
-  .phone {
-    position: absolute;
-    left: 50%;
-    top: 48px;
-    width: min(56%, 230px);
-    transform: translateX(-50%);
-    padding: 6px;
-    background: #0c0d10;
-    border-radius: 22px 22px 0 0;
-    box-shadow:
-      0 0 0 1px rgb(255 255 255 / 0.08),
-      0 24px 48px -18px rgb(0 0 0 / 0.5);
-    transition: transform 400ms var(--ease-out);
-  }
-  .phone :global(.phone-screen) {
-    width: 100%;
-    border-radius: 16px 16px 0 0;
-  }
-  .card:hover .phone {
-    transform: translateX(-50%) translateY(-6px);
-  }
-
-  .label {
-    position: absolute;
-    left: 12px;
-    top: 12px;
-    display: inline-flex;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
     align-items: center;
-    gap: 6px;
-    padding: 5px 9px;
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #0b0d12;
-    background: #ffb547;
-    border-radius: var(--radius);
+    scroll-margin-top: calc(var(--nav-h) + 32px);
   }
-  .media-market .label {
-    left: auto;
-    right: 12px;
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--border);
+  .plate-fig {
+    grid-column: 1 / 8;
   }
-  .label-icon {
-    width: 11px;
-    height: 11px;
+  .text {
+    grid-column: 9 / 13;
+  }
+  .mirror .plate-fig {
+    grid-column: 6 / 13;
+    grid-row: 1;
+  }
+  .mirror .text {
+    grid-column: 1 / 5;
+    grid-row: 1;
   }
 
-  .body {
+  .plate {
     display: flex;
-    flex-direction: column;
     justify-content: center;
-    gap: 10px;
-    padding: clamp(22px, 3vw, 40px) clamp(20px, 3vw, 40px) clamp(22px, 3vw, 40px) clamp(14px, 2vw, 28px);
+    align-items: center;
+    aspect-ratio: 4 / 3;
+    padding: clamp(20px, 4vw, 48px);
+    background: var(--mat);
+    border: 1px solid var(--border);
+    overflow: hidden;
   }
-  .card-tracks {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 14px;
+  .shot {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    object-fit: contain;
   }
-  .title {
+  .plate-market .shot {
+    border-radius: 14px;
+    outline: 1px solid var(--border-strong);
+    outline-offset: -1px;
+  }
+  .spread:hover :global(.tracked),
+  .spread:focus-within :global(.tracked) {
+    --inset: 0px;
+  }
+  .caption {
+    margin-top: 16px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .fig {
+    color: var(--text);
+  }
+  .fig::after {
+    content: " —";
+  }
+
+  .index {
+    font-size: clamp(3rem, 2rem + 3vw, 4.5rem);
+    font-weight: calc(300 + var(--serif-boost));
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--muted);
+    font-variant-numeric: lining-nums;
+  }
+  .kind {
+    margin-top: 20px;
+    color: var(--accent);
+  }
+  .name {
+    margin-top: 10px;
     font-size: var(--fs-h3);
-    font-weight: 600;
-    line-height: 1.3;
+    font-weight: calc(450 + var(--serif-boost));
+    line-height: 1.15;
     letter-spacing: -0.01em;
   }
-  .featured .title {
-    font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem);
-  }
   .tagline {
-    font-weight: 500;
+    margin-top: 12px;
+    font-size: 1.25rem;
+    font-style: italic;
+    line-height: 1.4;
+    color: var(--muted);
   }
   .desc {
-    color: var(--muted);
-    max-width: 62ch;
+    margin-top: 16px;
   }
-  .chips {
-    margin-top: 6px;
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 14px;
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border);
+  }
+  .stack-list {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.6;
   }
   .cta {
-    margin-top: 8px;
-    padding-top: 4px;
-    align-self: flex-start;
-  }
-  /* Whole card clickable through the primary link, chips stay passive. */
-  .cta::after {
-    content: "";
-    position: absolute;
-    inset: 0;
+    margin-top: 12px;
   }
 
-  .next {
-    margin-top: 36px;
+  @media (max-width: 1099px) {
+    .plate-fig {
+      grid-column: 1 / 7;
+    }
+    .text {
+      grid-column: 7 / 13;
+    }
+    .mirror .plate-fig {
+      grid-column: 7 / 13;
+    }
+    .mirror .text {
+      grid-column: 1 / 7;
+    }
+    .plate {
+      aspect-ratio: 1;
+    }
   }
-
-  @media (max-width: 860px) {
-    .card,
-    .card:not(.featured) {
+  @media (max-width: 819px) {
+    .spread,
+    .mirror {
       grid-template-columns: minmax(0, 1fr);
+      row-gap: 36px;
     }
-    .media {
-      min-height: 0;
-      aspect-ratio: 16 / 10;
-      margin-bottom: 0;
+    .plate-fig,
+    .text,
+    .mirror .plate-fig,
+    .mirror .text {
+      grid-column: 1;
+      grid-row: auto;
     }
-    .body {
-      padding: 22px 20px 24px;
+    .plate-fig {
+      margin-top: 28px;
+    }
+    .plate {
+      padding: 16px;
+    }
+    .plate-market {
+      aspect-ratio: 1;
+    }
+    .index {
+      display: none;
+    }
+    .kind {
+      margin-top: 0;
     }
   }
 </style>

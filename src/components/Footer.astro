@@ -10,44 +10,70 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="footer">
-  <div class="container inner">
-    <p>© {year} {person.name}</p>
-    <p class="built">{t(ui.builtWith, lang)}</p>
-    <a href="#top" class="top">
-      {t(ui.backToTop, lang)}
-      <Icon name="arrow-up-right" class="icon" />
-    </a>
+  <div class="container">
+    <div class="rule-strong" aria-hidden="true"></div>
+    <div class="inner">
+      <p class="copy">© {year} {person.name}</p>
+      <div class="colophon">
+        <h2 class="label">{t(ui.colophonTitle, lang)}</h2>
+        <p>{t(ui.colophon, lang)}</p>
+      </div>
+      <a href="#top" class="link top">
+        {t(ui.backToTop, lang)}
+        <Icon name="arrow-up-right" class="icon up" />
+      </a>
+    </div>
   </div>
 </footer>
 
 <style>
   .footer {
-    border-top: 1px solid var(--border);
-    padding-block: 28px;
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-    letter-spacing: 0.04em;
-    color: var(--muted);
+    padding-bottom: 40px;
+  }
+  .rule-strong {
+    height: 1px;
+    background: var(--text);
   }
   .inner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px 24px;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: 24px;
+    padding-top: 20px;
+    font-size: var(--fs-small);
+    color: var(--muted);
+  }
+  .copy {
+    grid-column: 1 / 4;
+    color: var(--text);
+  }
+  .colophon {
+    grid-column: 4 / 10;
+    max-width: 60ch;
+  }
+  .colophon p {
+    margin-top: 6px;
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    font-style: italic;
+    line-height: 1.5;
   }
   .top {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    text-decoration: none;
+    grid-column: 10 / 13;
+    justify-self: end;
+    align-self: start;
+    min-height: 0;
+    color: var(--text);
   }
-  .top:hover {
-    color: var(--accent);
-  }
-  .top :global(.icon) {
-    width: 14px;
-    height: 14px;
+  .top :global(.up) {
     transform: rotate(-45deg);
+  }
+  @media (max-width: 819px) {
+    .copy,
+    .colophon,
+    .top {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
   }
 </style>

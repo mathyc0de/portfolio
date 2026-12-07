@@ -1,6 +1,6 @@
 ---
 import SectionHead from "./SectionHead.astro";
-import { sections, skills, ui, t, type Lang } from "../data/content";
+import { skills, sections, ui, t, type Lang } from "../data/content";
 
 interface Props {
   lang: Lang;
@@ -11,101 +11,94 @@ const s = sections.skills;
 
 <section class="section" id="skills" aria-labelledby="skills-title">
   <div class="container">
-    <SectionHead id="skills" index={s.index} label={t(s.title, lang)} lead={t(s.lead, lang)} />
+    <SectionHead id="skills" index={s.index} title={t(s.title, lang)} lead={t(s.lead, lang)} />
 
-    <ul class="groups" role="list">
+    <dl class="index">
       {
-        skills.map((g, i) => (
-          <li class="group reveal" style={`--i:${i}`} data-track={g.track ?? undefined}>
-            <h3 class="group-name">
-              <span class="swatch" aria-hidden="true" />
-              {t(g.name, lang)}
-            </h3>
-            <ul class="items" role="list">
-              {g.items.map((item) => (
-                <li class:list={["item", { core: g.core.includes(item.en) }]}>{t(item, lang)}</li>
-              ))}
-            </ul>
-            {g.also && (
-              <p class="also">
-                <span class="meta">{t(ui.also, lang)}</span> {g.also.join(" · ")}
-              </p>
-            )}
-          </li>
+        skills.map((g) => (
+          <div class="row">
+            <dt class="label">{t(g.name, lang)}</dt>
+            <dd class="serif">
+              <ul role="list" class="items">
+                {g.items.map((item) => (
+                  <li>{g.core.includes(item.en) ? <strong class="core">{t(item, lang)}</strong> : t(item, lang)}</li>
+                ))}
+              </ul>
+              {g.also && (
+                <p class="also">
+                  <span class="label">{t(ui.also, lang)}</span> {g.also.join(" · ")}
+                </p>
+              )}
+            </dd>
+          </div>
         ))
       }
-    </ul>
+    </dl>
   </div>
 </section>
 
 <style>
-  .groups {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  .index {
     border-top: 1px solid var(--border);
-    border-left: 1px solid var(--border);
   }
-  @media (min-width: 1024px) {
-    .groups {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-    .group:last-child:nth-child(3n + 2) {
-      grid-column: span 2;
-    }
-  }
-  .group {
-    padding: 24px clamp(20px, 2.4vw, 28px) 28px;
-    border-right: 1px solid var(--border);
+  .row {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    padding-block: 22px;
     border-bottom: 1px solid var(--border);
   }
-  .group-name {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 16px;
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+  dt {
+    grid-column: 1 / 4;
+    padding-top: 6px;
+    padding-right: 12px;
     color: var(--text);
   }
-  .swatch {
-    width: 8px;
-    height: 8px;
-    border-radius: 1px;
-    background: var(--tc, var(--border-strong));
-    flex: none;
+  dd {
+    grid-column: 4 / 12;
+    font-size: var(--fs-index);
+    font-weight: calc(400 + var(--serif-boost));
+    line-height: 1.55;
   }
   .items {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    display: inline;
   }
-  .item {
-    padding: 5px 10px;
-    font-size: 0.875rem;
-    line-height: 1.3;
+  .items li {
+    display: inline;
+  }
+  .items li:not(:last-child)::after {
+    content: "\00a0· ";
     color: var(--muted);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    white-space: normal;
   }
-  .item.core {
-    color: var(--text);
-    border-color: color-mix(in oklab, var(--tc, var(--border-strong)), transparent 40%);
-    background: color-mix(in oklab, var(--tc, var(--border-strong)), transparent 90%);
-    font-weight: 500;
+  @media (min-width: 820px) {
+    .items li {
+      white-space: nowrap;
+    }
   }
-  .group:not([data-track]) .item.core {
-    border-color: var(--border-strong);
-    background: var(--raised);
+  .core {
+    font-weight: calc(620 + var(--serif-boost));
   }
   .also {
-    margin-top: 14px;
-    font-size: 0.875rem;
+    margin-top: 6px;
+    font-style: italic;
     color: var(--muted);
   }
-  .also .meta {
-    margin-right: 6px;
+  .also .label {
+    font-style: normal;
+    margin-right: 8px;
+  }
+  @media (max-width: 819px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 8px;
+    }
+    dt,
+    dd {
+      grid-column: 1;
+    }
+    dt {
+      padding-top: 0;
+    }
   }
 </style>

@@ -1,0 +1,28 @@
+---
+/**
+ * "Tracking brackets": wraps a figure's media with four corner brackets and a
+ * persistent track label, like a detection box with a ByteTrack-style ID.
+ * Purely decorative: the meaning lives in the figcaption / alt text.
+ */
+interface Props {
+  label: string;
+  draw?: boolean;
+  class?: string;
+}
+const { label, draw = false, class: cls = "" } = Astro.props;
+const corners = ["tl", "tr", "bl", "br"];
+---
+
+<div class:list={["tracked", { draw }, cls]}>
+  <slot />
+  <span class="brackets" aria-hidden="true">
+    {
+      corners.map((c, i) => (
+        <svg class={c} viewBox="0 0 18 18" style={`--d:${i}`} focusable="false">
+          <path pathLength="1" d="M0.75 18V0.75H18" />
+        </svg>
+      ))
+    }
+  </span>
+  <span class="track-label" aria-hidden="true">{label}</span>
+</div>
