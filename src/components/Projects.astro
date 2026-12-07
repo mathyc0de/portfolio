@@ -74,7 +74,7 @@ const trackLabel = (id: string) => t(tracks.find((tr) => tr.id === id)!.short, l
     </ul>
 
     <a class="link-arrow next" href="#contact">
-      {lang === "en" ? "Get in touch" : "Entrar em contato"}
+      {t(ui.getInTouch, lang)}
       <Icon name="arrow-down" class="icon" />
     </a>
   </div>

@@ -1,6 +1,6 @@
 ---
 import SectionHead from "./SectionHead.astro";
-import { sections, skills, t, type Lang } from "../data/content";
+import { sections, skills, ui, t, type Lang } from "../data/content";
 
 interface Props {
   lang: Lang;
@@ -28,7 +28,7 @@ const s = sections.skills;
             </ul>
             {g.also && (
               <p class="also">
-                <span class="meta">{lang === "en" ? "Also" : "Também"}</span> {g.also.join(" · ")}
+                <span class="meta">{t(ui.also, lang)}</span> {g.also.join(" · ")}
               </p>
             )}
           </li>

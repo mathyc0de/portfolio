@@ -99,7 +99,7 @@ const trackLabel = (id: string) => t(tracks.find((tr) => tr.id === id)!.short, l
     </ol>
 
     <a class="link-arrow next" href="#projects">
-      {lang === "en" ? "See projects" : "Ver projetos"}
+      {t(ui.seeProjects, lang)}
       <Icon name="arrow-down" class="icon" />
     </a>
   </div>

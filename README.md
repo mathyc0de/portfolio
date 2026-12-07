@@ -1,30 +1,41 @@
-# Portfolio
+# Portfolio: Matheus Pimenta Silveira
 
-Single-page portfolio ready for GitHub Pages deployment.
+Personal portfolio for a **Software Engineer · AI/ML**. It is a static site built with [Astro](https://astro.build), bilingual (EN at `/`, PT at `/pt/`), and deployed to GitHub Pages at https://mathyc0de.github.io/portfolio/.
 
-## Tech
+## Develop
 
-- HTML
-- CSS
-- JavaScript (ES modules)
-- Light/Dark theme switch with saved preference
+```bash
+npm install
+npm run dev       # http://localhost:4321/portfolio/
+npm run build     # static output in dist/
+npm run preview   # serve dist/
+npm run check     # type-check .astro/.ts
+```
 
-## Edit Content
+Requires Node ≥ 22.
 
-Update only `assets/content.js` to change:
+## Edit content
 
-- Hero
-- About
-- Projects
-- Skills
-- Contact
-- Hero image
-- Project images
+All text lives in **`src/data/content.ts`**. Every string is an `l("English", "Português")` pair.
 
-The layout and rendering logic are already wired to this file.
+- **Unlock hidden features:** in `person`, set `email`, `cvUrl` (e.g. `l("/portfolio/cv-en.pdf", "/portfolio/cv-pt.pdf")`, with the PDFs placed in `public/`), `location` and `education`. The matching buttons and lines appear automatically. Until then they stay hidden, never shown as placeholders.
+- **Images:** files go in `src/assets/images/` and are optimized at build time (AVIF/WebP). The SafEye demo is `public/media/safeye.mp4`.
+- **Link previews:** `public/og-en.png` and `public/og-pt.png` (1200×630).
 
-You can use local paths (for example, `assets/images/my-photo.jpg`) or external URLs for image fields.
+## Structure
 
-## Deploy to GitHub Pages
+```
+src/
+  data/content.ts         all content (EN + PT)
+  layouts/Base.astro      <head>: SEO, Open Graph, hreflang, JSON-LD, theme bootstrap
+  components/             Nav, Hero, InferencePanel, Experience, Projects, Skills, About, Contact, Footer
+  styles/global.css       design tokens ("Signal") + shared primitives (.detect, .chip, .track, .btn)
+  pages/index.astro       EN
+  pages/pt/index.astro    PT
+public/                   favicon, OG images, media
+plans/                    brainstorm, design directions, decision, content strategy
+```
 
-Push to `main` and the workflow in `.github/workflows/deploy.yml` will deploy automatically.
+## Deploy
+
+Pushing to `main` runs `.github/workflows/deploy.yml`, which builds the site with Node and publishes `dist/` to GitHub Pages.

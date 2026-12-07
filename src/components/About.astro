@@ -1,6 +1,6 @@
 ---
 import SectionHead from "./SectionHead.astro";
-import { about, person, sections, tracks, t, type Lang } from "../data/content";
+import { about, person, sections, tracks, ui, t, type Lang } from "../data/content";
 
 interface Props {
   lang: Lang;
@@ -34,7 +34,7 @@ const facts = [
           }
         </dl>
         <div class="focus detect">
-          <p class="meta">{lang === "en" ? "Tracks across this page" : "Trilhas nesta página"}</p>
+          <p class="meta">{t(ui.tracksHere, lang)}</p>
           <ul role="list">
             {
               tracks.map((tr) => (

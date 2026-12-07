@@ -83,6 +83,10 @@ export const ui = {
     "Ilustração: uma foto de Matheus enquadrada como uma detecção, ao lado de quatro agrupamentos de pontos rastreados, um para cada área de foco: mobile, back-ends com LLM, visão computacional e quantum ML."
   ),
   focusAreas: l("Focus areas", "Áreas de foco"),
+  seeProjects: l("See projects", "Ver projetos"),
+  getInTouch: l("Get in touch", "Entrar em contato"),
+  also: l("Also", "Também"),
+  tracksHere: l("Tracks across this page", "Trilhas nesta página"),
 };
 
 export const hero = {
