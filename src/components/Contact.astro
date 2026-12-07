@@ -31,7 +31,6 @@ const rows: Row[] = [
     <SectionHead id="contact" index={s.index} label={t(s.title, lang)} title={t(contact.heading, lang)} />
     <div class="layout">
       <p class="body reveal">
-        <span class="pulse" aria-hidden="true"></span>
         {t(person.email ? contact.bodyWithEmail : contact.body, lang)}
       </p>
       <ul class="rows reveal" role="list" style="--i:1">

@@ -42,6 +42,7 @@ const facts = [
                   <a href={tr.href} class="track" data-track={tr.id}>
                     <span class="tid">{tr.id}</span> {t(tr.label, lang)}
                   </a>
+                  <p class="track-desc">{t(tr.desc, lang)}</p>
                 </li>
               ))
             }
@@ -97,8 +98,15 @@ const facts = [
   }
   .focus ul {
     display: grid;
-    gap: 10px;
-    margin-top: 12px;
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .track-desc {
+    margin-top: 2px;
+    padding-left: 14px;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--muted);
   }
   .focus a {
     text-decoration: none;

@@ -18,7 +18,7 @@ const { lang } = Astro.props;
         {t(hero.eyebrow, lang)}
       </p>
       <h1 class="name">
-        <span>{person.firstName}</span>
+        <span>{person.firstName}</span>{" "}
         <span class="name-last">{person.lastName}</span>
       </h1>
       <p class="headline">{t(hero.headline, lang)}</p>
@@ -79,8 +79,8 @@ const { lang } = Astro.props;
       {
         hero.highlights.map((h, i) => (
           <li>
-            <a href={h.href} class="highlight detect" data-track={h.track}>
-              <span class="hl-id meta">
+            <a href={h.href} class="highlight detect" data-track={h.track ?? undefined}>
+              <span class="hl-id meta" aria-hidden="true">
                 <span class="hl-swatch" aria-hidden="true" />
                 {String(i + 1).padStart(2, "0")}
               </span>
@@ -125,6 +125,7 @@ const { lang } = Astro.props;
     align-items: center;
     gap: 10px;
     color: var(--accent);
+    font-size: 0.875rem;
     margin-bottom: 20px;
   }
   .eyebrow .dot {
@@ -210,7 +211,7 @@ const { lang } = Astro.props;
     inset: 0;
     border-radius: 50%;
     border: 1px solid var(--accent);
-    animation: pulse 2.4s var(--ease-out) infinite;
+    animation: pulse 2.4s var(--ease-out) 4;
   }
   @keyframes pulse {
     from {
@@ -250,7 +251,7 @@ const { lang } = Astro.props;
   .hl-swatch {
     width: 8px;
     height: 8px;
-    background: var(--tc);
+    background: var(--tc, var(--border-strong));
     border-radius: 1px;
   }
   .hl-text {
@@ -275,10 +276,12 @@ const { lang } = Astro.props;
 
   @media (max-width: 960px) {
     .hero-inner {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
     .hero-visual {
-      max-width: 520px;
+      width: 100%;
+      max-width: 600px;
+      margin-inline: auto;
     }
     .highlights {
       grid-template-columns: repeat(2, minmax(0, 1fr));

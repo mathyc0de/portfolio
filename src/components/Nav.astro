@@ -41,8 +41,8 @@ const other: Lang = lang === "en" ? "pt" : "en";
         </a>
       )}
       <div class="lang" role="group" aria-label={t(ui.language, lang)}>
-        <a href={homeFor("en")} hreflang="en" lang="en" aria-current={lang === "en" ? "true" : undefined} data-lang="en">EN</a>
-        <a href={homeFor("pt")} hreflang="pt-BR" lang="pt-BR" aria-current={lang === "pt" ? "true" : undefined} data-lang="pt" aria-label={lang === "en" ? t(ui.switchTo, lang) : undefined}>PT</a>
+        <a href={homeFor("en")} hreflang="en" aria-current={lang === "en" ? "true" : undefined}>EN<span class="sr-only"> – {t(ui.readEn, lang)}</span></a>
+        <a href={homeFor("pt")} hreflang="pt-BR" aria-current={lang === "pt" ? "true" : undefined}>PT<span class="sr-only"> – {t(ui.readPt, lang)}</span></a>
       </div>
       <button
         class="icon-btn theme-toggle"
@@ -247,9 +247,12 @@ const other: Lang = lang === "en" ? "pt" : "en";
     .menu-toggle {
       display: inline-grid;
     }
+    :global(html.menu-open) {
+      overflow: hidden;
+    }
     .nav-links {
       position: fixed;
-      inset: var(--nav-h) 0 auto 0;
+      inset: var(--nav-h) 0 0 0;
       background: var(--bg);
       border-bottom: 1px solid var(--border);
       padding: 8px var(--gutter) 24px;
@@ -326,8 +329,12 @@ const other: Lang = lang === "en" ? "pt" : "en";
   // Mobile menu
   const menuBtn = document.querySelector<HTMLButtonElement>("[data-menu-toggle]")!;
   const menu = document.querySelector<HTMLElement>("[data-menu]")!;
+  const main = document.getElementById("main");
   const setMenu = (open: boolean) => {
     menu.classList.toggle("open", open);
+    document.documentElement.classList.toggle("menu-open", open);
+    if (main) main.inert = open;
+    if (open) menu.querySelector<HTMLAnchorElement>("a")?.focus();
     menuBtn.setAttribute("aria-expanded", String(open));
     menuBtn.setAttribute("aria-label", (open ? menuBtn.dataset.labelClose : menuBtn.dataset.labelOpen) ?? "");
   };
@@ -351,7 +358,7 @@ const other: Lang = lang === "en" ? "pt" : "en";
     (entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
-        const id = `#${entry.target.id}`;
+        const id = entry.target.id === "top" ? "" : `#${entry.target.id}`;
         navLinks.forEach((a) => {
           if (a.getAttribute("href") === id) a.setAttribute("aria-current", "true");
           else a.removeAttribute("aria-current");
@@ -361,4 +368,6 @@ const other: Lang = lang === "en" ? "pt" : "en";
     { rootMargin: "-45% 0px -50% 0px" }
   );
   sections.forEach((s) => io.observe(s));
+  const top = document.getElementById("top");
+  if (top) io.observe(top);
 </script>

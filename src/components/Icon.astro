@@ -3,10 +3,10 @@ interface Props {
   name: "linkedin" | "github" | "kaggle" | "arrow-right" | "arrow-up-right" | "arrow-down" | "sun" | "moon" | "menu" | "close" | "mail" | "play" | "file";
   class?: string;
 }
-const { name, class: cls = "icon" } = Astro.props;
+const { name, class: cls = "icon", ...rest } = Astro.props;
 ---
 
-<svg class={cls} viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+<svg class={cls} {...rest} viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
   {name === "linkedin" && (
     <path fill="currentColor" stroke="none" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h3.96V21H3V9.75Zm6.46 0h3.8v1.54h.05c.53-1 1.82-2.04 3.75-2.04 4 0 4.74 2.63 4.74 6.06V21h-3.95v-5.06c0-1.2-.02-2.76-1.68-2.76-1.69 0-1.95 1.31-1.95 2.67V21H9.46V9.75Z" />
   )}

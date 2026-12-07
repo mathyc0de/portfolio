@@ -13,11 +13,23 @@ export const l = (en: string, pt: string = en): L => ({ en, pt });
 
 /** Track IDs: one per practice area, reused across the whole page. */
 export type TrackId = "T01" | "T02" | "T03" | "T04";
-export const tracks: { id: TrackId; label: L; short: L; href: string }[] = [
-  { id: "T01", label: l("Mobile", "Mobile"), short: l("Mobile"), href: "#projects" },
-  { id: "T02", label: l("LLM backends", "Back-ends com LLM"), short: l("LLM"), href: "#exp-sophia" },
-  { id: "T03", label: l("Computer vision", "Visão computacional"), short: l("Vision", "Visão"), href: "#exp-fishery" },
-  { id: "T04", label: l("Quantum ML"), short: l("Quantum"), href: "#exp-quantum" },
+export const tracks: { id: TrackId; label: L; short: L; href: string; desc: L }[] = [
+  {
+    id: "T01", label: l("Mobile", "Mobile"), short: l("Mobile"), href: "#projects",
+    desc: l("Flutter apps in production; native Android via Platform Channels.", "Apps Flutter em produção; Android nativo via Platform Channels."),
+  },
+  {
+    id: "T02", label: l("LLM backends", "Back-ends com LLM"), short: l("LLM"), href: "#exp-sophia",
+    desc: l("NestJS microservices with LLM agents (SophIA).", "Microsserviços NestJS com agentes de LLM (SophIA)."),
+  },
+  {
+    id: "T03", label: l("Computer vision", "Visão computacional"), short: l("Vision", "Visão"), href: "#exp-fishery",
+    desc: l("YOLO + ByteTrack pipeline for fishery video; pupil analysis (SafEye).", "Pipeline YOLO + ByteTrack para vídeo de pesca; análise pupilar (SafEye)."),
+  },
+  {
+    id: "T04", label: l("Quantum ML"), short: l("Quantum"), href: "#exp-quantum",
+    desc: l("Quantum training, classical inference (Quantum C3).", "Treino quântico, inferência clássica (Quantum C3)."),
+  },
 ];
 
 export const person = {
@@ -70,7 +82,10 @@ export const ui = {
     primary: l("Primary", "Principal"),
   },
   language: l("Language", "Idioma"),
-  switchTo: l("Ler em português", "Read in English"),
+  readEn: l("Read in English", "Ler em inglês"),
+  readPt: l("Read in Portuguese", "Ler em português"),
+  pauseDemo: l("Pause demo", "Pausar demonstração"),
+  playDemo: l("Play demo", "Reproduzir demonstração"),
   themeToDark: l("Switch to dark theme", "Alternar para tema escuro"),
   themeToLight: l("Switch to light theme", "Alternar para tema claro"),
   current: l("Current", "Atual"),
@@ -86,7 +101,7 @@ export const ui = {
   seeProjects: l("See projects", "Ver projetos"),
   getInTouch: l("Get in touch", "Entrar em contato"),
   also: l("Also", "Também"),
-  tracksHere: l("Tracks across this page", "Trilhas nesta página"),
+  tracksHere: l("What I work on", "No que eu trabalho"),
 };
 
 export const hero = {
@@ -114,7 +129,7 @@ export const hero = {
     {
       text: l("4 research roles since 2024", "4 funções de pesquisa desde 2024"),
       href: "#experience",
-      track: "T04" as TrackId,
+      track: null,
     },
   ],
 };

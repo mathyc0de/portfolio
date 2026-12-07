@@ -4,6 +4,10 @@ import "@fontsource-variable/geist-mono";
 import "../styles/global.css";
 import { person, seo, t, type Lang } from "../data/content";
 import { homeFor, withBase } from "../lib/paths";
+import { getImage } from "astro:assets";
+import profile from "../assets/images/profile.jpeg";
+
+const profilePhoto = await getImage({ src: profile, width: 480, format: "jpeg" });
 
 interface Props {
   lang: Lang;
@@ -21,7 +25,7 @@ const jsonLd = {
   name: person.name,
   jobTitle: "Software Engineer",
   url: altEn,
-  image: new URL(withBase("og-en.png"), site).href,
+  image: new URL(profilePhoto.src, site).href,
   sameAs: [person.links.linkedin.href, person.links.github.href, person.links.kaggle.href],
   knowsAbout: ["Machine Learning", "Computer Vision", "Large Language Models", "Flutter"],
 };
