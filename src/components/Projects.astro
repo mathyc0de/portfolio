@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import granosi from "../assets/images/widget.png";
+import granosi from "../assets/images/granosi-screens.png";
 import market from "../assets/images/market.png";
 import SectionHead from "./SectionHead.astro";
 import Icon from "./Icon.astro";
@@ -26,7 +26,13 @@ const trackLabel = (id: string) => t(tracks.find((tr) => tr.id === id)!.short, l
               <div class={`media media-${p.image}`}>
                 {p.image === "granosi" ? (
                   <div class="granosi">
-                    <Image src={granosi} alt={t(p.imageAlt, lang)} widths={[160, 240, 320]} sizes="160px" class="granosi-icon" />
+                    <Image
+                      src={granosi}
+                      alt={t(p.imageAlt, lang)}
+                      widths={[360, 540, 720, 960]}
+                      sizes="(max-width: 860px) 86vw, 460px"
+                      class="granosi-shot"
+                    />
                   </div>
                 ) : (
                   <div class="phone">
@@ -110,30 +116,31 @@ const trackLabel = (id: string) => t(tracks.find((tr) => tr.id === id)!.short, l
     background-size: 20px 20px;
   }
   .media-granosi {
-    background-color: #12111c;
+    background-color: #04181e;
     background-image:
-      radial-gradient(circle at 50% 50%, rgb(29 233 200 / 0.18), transparent 55%),
+      radial-gradient(ellipse at 50% 30%, rgb(29 233 200 / 0.16), transparent 60%),
       linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
       linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
     background-size: auto, 20px 20px, 20px 20px;
   }
+  /* Store screenshot peeking up from the bottom edge, like the phone frame. */
   .granosi {
     position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-  }
-  .granosi :global(.granosi-icon) {
-    width: clamp(112px, 22%, 168px);
-    height: auto;
-    border-radius: 22%;
-    box-shadow:
-      0 0 0 1px rgb(255 255 255 / 0.06),
-      0 20px 60px -20px rgb(29 233 200 / 0.45);
+    left: 50%;
+    top: 48px;
+    width: min(88%, 460px);
+    transform: translateX(-50%);
     transition: transform 400ms var(--ease-out);
   }
-  .card:hover .granosi :global(.granosi-icon) {
-    transform: scale(1.04);
+  .granosi :global(.granosi-shot) {
+    width: 100%;
+    height: auto;
+    border-radius: 14px 14px 0 0;
+    -webkit-mask-image: linear-gradient(#000 78%, transparent);
+    mask-image: linear-gradient(#000 78%, transparent);
+  }
+  .card:hover .granosi {
+    transform: translateX(-50%) translateY(-6px);
   }
 
   .phone {

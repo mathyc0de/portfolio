@@ -1,10 +1,9 @@
 /**
  * Single source of truth for all site content (EN + PT).
  *
- * Every fact here comes from the previous site's `assets/content.js` and
- * `RECOMMENDED_CHANGES.md`. Nothing is invented. Optional fields that are
- * still unknown are `null` and are hidden in the UI until filled in
- * (see plans/content-strategy.md §9 for the full gap list).
+ * Every fact here comes from the previous site, the owner's CV, or the owner
+ * directly. Nothing is invented. Optional fields set to `null` are hidden in
+ * the UI (see plans/content-strategy.md §9 for the original gap list).
  */
 
 export type Lang = "en" | "pt";
@@ -12,7 +11,7 @@ export type L = { en: string; pt: string };
 export const l = (en: string, pt: string = en): L => ({ en, pt });
 
 /** Track IDs: one per practice area, reused across the whole page. */
-export type TrackId = "T01" | "T02" | "T03" | "T04";
+export type TrackId = "T01" | "T02" | "T03";
 export const tracks: { id: TrackId; label: L; short: L; href: string; desc: L }[] = [
   {
     id: "T01", label: l("Mobile", "Mobile"), short: l("Mobile"), href: "#projects",
@@ -26,10 +25,6 @@ export const tracks: { id: TrackId; label: L; short: L; href: string; desc: L }[
     id: "T03", label: l("Computer vision", "Visão computacional"), short: l("Vision", "Visão"), href: "#exp-fishery",
     desc: l("YOLO + ByteTrack pipeline for fishery video; pupil analysis (SafEye).", "Pipeline YOLO + ByteTrack para vídeo de pesca; análise pupilar (SafEye)."),
   },
-  {
-    id: "T04", label: l("Quantum ML"), short: l("Quantum"), href: "#exp-quantum",
-    desc: l("Quantum training, classical inference (Quantum C3).", "Treino quântico, inferência clássica (Quantum C3)."),
-  },
 ];
 
 export const person = {
@@ -37,11 +32,15 @@ export const person = {
   firstName: "Matheus",
   lastName: "Pimenta Silveira",
   monogram: "MPS",
-  // TODO(matheus): fill these in to unlock the related buttons/lines.
-  email: null as string | null,
-  cvUrl: null as L | null,
-  location: null as L | null,
-  education: null as L | null,
+  email: "matheuspsilveira0@gmail.com" as string | null,
+  /** Path under public/; prefixed with the deploy base at render time. */
+  cvUrl: l("cv/matheus-silveira-cv.pdf") as L | null,
+  location: l("Rio Grande, RS · Brazil", "Rio Grande, RS · Brasil") as L | null,
+  workModel: l("Remote or hybrid · Brazil and international", "Remoto ou híbrido · Brasil e internacional") as L | null,
+  education: l(
+    "B.Eng. in Computer Engineering · Federal University of Rio Grande (FURG) · expected 2027",
+    "Engenharia de Computação · Universidade Federal do Rio Grande (FURG) · conclusão prevista em 2027/2"
+  ) as L | null,
   links: {
     linkedin: { label: "linkedin.com/in/matheuspsilveira", href: "https://linkedin.com/in/matheuspsilveira/" },
     github: { label: "github.com/mathyc0de", href: "https://github.com/mathyc0de" },
@@ -94,8 +93,8 @@ export const ui = {
   backToTop: l("Back to top", "Voltar ao topo"),
   builtWith: l("Built with Astro · Hosted on GitHub Pages", "Feito com Astro · Hospedado no GitHub Pages"),
   panelLabel: l(
-    "Illustration: a photo of Matheus framed as a detection, next to four tracked point clusters, one for each focus area: mobile, LLM backends, computer vision and quantum ML.",
-    "Ilustração: uma foto de Matheus enquadrada como uma detecção, ao lado de quatro agrupamentos de pontos rastreados, um para cada área de foco: mobile, back-ends com LLM, visão computacional e quantum ML."
+    "Illustration: a photo of Matheus framed as a detection, next to three tracked point clusters, one for each focus area: mobile, LLM backends and computer vision.",
+    "Ilustração: uma foto de Matheus enquadrada como uma detecção, ao lado de três agrupamentos de pontos rastreados, um para cada área de foco: mobile, back-ends com LLM e visão computacional."
   ),
   focusAreas: l("Focus areas", "Áreas de foco"),
   seeProjects: l("See projects", "Ver projetos"),
@@ -111,12 +110,12 @@ export const hero = {
     "Engenheiro de software que leva IA para produtos reais."
   ),
   sub: l(
-    "I build Flutter apps and LLM-powered backends, and do applied research in computer vision and quantum machine learning at FURG.",
-    "Desenvolvo apps Flutter e back-ends com LLMs, e faço pesquisa aplicada em visão computacional e quantum machine learning na FURG."
+    "I build Flutter apps and LLM-powered backends, and do applied computer vision research at FURG.",
+    "Desenvolvo apps Flutter e back-ends com LLMs, e faço pesquisa aplicada em visão computacional na FURG."
   ),
   primary: l("See my work", "Ver meu trabalho"),
   secondary: l("Get in touch", "Entrar em contato"),
-  cv: l("Download CV", "Baixar currículo"),
+  cv: l("Download CV", "Baixar currículo (EN)"),
   availability: l("Open to new opportunities", "Aberto a novas oportunidades"),
   highlights: [
     { text: l("3+ years building with Flutter", "Mais de 3 anos com Flutter"), href: "#experience", track: "T01" as TrackId },
@@ -127,8 +126,8 @@ export const hero = {
       track: "T03" as TrackId,
     },
     {
-      text: l("4 research roles since 2024", "4 funções de pesquisa desde 2024"),
-      href: "#experience",
+      text: l("Mobile app for a TRL 7 research project", "App mobile de um projeto de pesquisa TRL 7"),
+      href: "#exp-safeye",
       track: null,
     },
   ],
@@ -176,7 +175,7 @@ export const experience: Experience[] = [
       ),
       l("Persist platform data in MongoDB.", "Persisto os dados da plataforma em MongoDB."),
     ],
-    tags: ["NestJS", "LLM Agents", "LLM Gateway", "OpenRouter", "MongoDB", "Microservices"],
+    tags: ["TypeScript", "NestJS", "LLM Agents", "LLM Gateway", "OpenRouter", "MongoDB", "Microservices"],
     pipeline: [
       l("Professor"),
       l("Case-generation agent", "Agente de geração de casos"),
@@ -211,7 +210,7 @@ export const experience: Experience[] = [
         "Classificação de espécies com candidatos CNN/ViT (EfficientNet, ConvNeXt, Vision Transformer) e agregação temporal (votação majoritária ou probabilidades ponderadas) para decisões mais estáveis por espécime."
       ),
     ],
-    tags: ["YOLO26", "ByteTrack", "Object Tracking", "EfficientNet", "ConvNeXt", "Vision Transformer"],
+    tags: ["Python", "PyTorch", "YOLO26", "ByteTrack", "Object Tracking", "EfficientNet", "ConvNeXt", "Vision Transformer"],
     pipeline: [
       l("Video", "Vídeo"),
       l("YOLO26 · detect", "YOLO26 · detecção"),
@@ -219,42 +218,6 @@ export const experience: Experience[] = [
       l("Frame selection", "Seleção de quadros"),
       l("CNN / ViT · classify", "CNN / ViT · classificação"),
       l("Temporal vote", "Voto temporal"),
-    ],
-  },
-  {
-    id: "exp-quantum",
-    role: l("Volunteer Researcher", "Pesquisador Voluntário"),
-    project: l("Quantum C3"),
-    org: l("Quantum C3 Research Group — FURG", "Grupo de Pesquisa Quantum C3 — FURG"),
-    period: l("2026 – Present", "2026 – atual"),
-    current: true,
-    volunteer: true,
-    type: l("Quantum ML · Research", "Quantum ML · Pesquisa"),
-    tracks: ["T04"],
-    summary: l(
-      "Research on whether classical neural networks can be optimized in the quantum domain and then rebuilt for conventional inference.",
-      "Pesquisa sobre otimizar redes neurais clássicas no domínio quântico e depois reconstruí-las para inferência convencional."
-    ),
-    bullets: [
-      l(
-        "Proposed a quantum-training / classical-inference architecture (MPU 2026).",
-        "Propus uma arquitetura de treinamento quântico com inferência clássica (MPU 2026)."
-      ),
-      l(
-        "Work on reversible classical↔quantum parameter transforms, and compare quantum/hybrid optimizers against classical baselines (Adam, SGD) under controlled conditions.",
-        "Trabalho com transformações reversíveis de parâmetros clássico↔quântico e comparo otimizadores quânticos/híbridos com baselines clássicas (Adam, SGD) sob condições controladas."
-      ),
-      l(
-        "Study whether temporary use of the quantum domain improves convergence or final model quality, with no quantum hardware needed at inference.",
-        "Investigo se o uso temporário do domínio quântico melhora a convergência ou a qualidade final do modelo, sem exigir hardware quântico na inferência."
-      ),
-    ],
-    tags: ["Quantum Machine Learning", "Neural Networks", "Optimization"],
-    pipeline: [
-      l("Classical NN", "NN clássica"),
-      l("Quantum representation", "Representação quântica"),
-      l("Optimization", "Otimização"),
-      l("Optimized classical NN", "NN clássica otimizada"),
     ],
   },
   {
@@ -267,8 +230,8 @@ export const experience: Experience[] = [
     type: l("Mobile · Hardware · ML"),
     tracks: ["T01", "T03"],
     summary: l(
-      "Software team on SafEye, a mobile app that detects anomalies in truck drivers' work-related condition through eye analysis (pupillary light reflex).",
-      "Equipe de Software do SafEye, app mobile que detecta anomalias na condição laboral de motoristas de caminhão por análise ocular (reflexo pupilar à luz)."
+      "Software team on SafEye, a TRL 7 project: a mobile app that detects anomalies in truck drivers' work-related condition through eye analysis (pupillary light reflex).",
+      "Equipe de Software do SafEye, projeto TRL 7: um app mobile que detecta anomalias na condição laboral de motoristas de caminhão por análise ocular (reflexo pupilar à luz)."
     ),
     bullets: [
       l(
@@ -284,7 +247,7 @@ export const experience: Experience[] = [
         "Apoiei a pesquisa de métodos de detecção com técnicas tradicionais e Deep Learning."
       ),
     ],
-    tags: ["Flutter", "Dart", "Kotlin", "Platform Channels", "Android", "REST API", "Deep Learning"],
+    tags: ["Flutter", "Dart", "Kotlin", "Platform Channels", "Android", "REST API", "Flask", "OpenCV", "Deep Learning"],
     media: {
       video: "media/safeye.mp4",
       poster: "safeye",
@@ -317,12 +280,15 @@ export const projects: Project[] = [
     label: l("Live on Google Play", "Disponível na Google Play"),
     tagline: l("AI language-practice app, live on Google Play.", "App de prática de idiomas com IA, disponível na Google Play."),
     body: l(
-      "Generative AI corrects practice exercises and holds assisted conversations. The Flutter client uses Riverpod for state management and supports multiple languages; the backend runs on Google Cloud Platform and Firebase Cloud Functions.",
-      "IA generativa corrige exercícios de prática e conduz conversas assistidas. O cliente Flutter usa Riverpod para gerenciamento de estado e tem suporte multilíngue; o back-end roda no Google Cloud Platform e no Firebase Cloud Functions."
+      "Generative AI corrects practice exercises and holds assisted conversations. The Flutter client uses Riverpod for state management and is localized into 12 languages; the backend runs on Google Cloud Platform and Firebase Cloud Functions.",
+      "IA generativa corrige exercícios de prática e conduz conversas assistidas. O cliente Flutter usa Riverpod para gerenciamento de estado e está traduzido para 12 idiomas; o back-end roda no Google Cloud Platform e no Firebase Cloud Functions."
     ),
     stack: ["Flutter", "Riverpod", "Google Cloud", "Cloud Functions", "Prompt Engineering", "RAG & Embeddings", "l10n"],
     image: "granosi",
-    imageAlt: l("Granosi app icon", "Ícone do app Granosi"),
+    imageAlt: l(
+      "Two Granosi screens: a guided writing exercise with AI grammar evaluation, and a gallery of AI conversation partners",
+      "Duas telas do Granosi: um exercício de escrita guiada com avaliação gramatical por IA e uma galeria de parceiros de conversa com IA"
+    ),
     cta: {
       label: l("Get it on Google Play", "Baixar na Google Play"),
       href: "https://play.google.com/store/apps/details?id=com.mssoftware.translation_daybook",
@@ -366,7 +332,7 @@ export const skills: SkillGroup[] = [
       l("Computer Vision", "Visão Computacional"),
       l("Object Detection & Tracking (YOLO, ByteTrack)", "Detecção e Rastreamento de Objetos (YOLO, ByteTrack)"),
       l("Image Classification (CNN, ViT)", "Classificação de Imagens (CNN, ViT)"),
-      l("Quantum Machine Learning"),
+      l("OpenCV"),
       l("Classical ML", "ML Clássico"),
     ],
   },
@@ -430,8 +396,8 @@ export const about = {
       "Sou engenheiro de software com foco em IA/ML e trabalho onde apps em produção encontram pesquisa aplicada. Tenho mais de 3 anos de experiência com Flutter, incluindo o <strong>Granosi</strong>, app de prática de idiomas com IA disponível na Google Play, que usa IA generativa para corrigir exercícios e conduzir conversas assistidas."
     ),
     l(
-      "At FURG I work on research projects that need solid software: NestJS microservices with LLM agents for an AI-assisted medical education platform, a computer vision pipeline that turns fishery videos into per-specimen data, and quantum machine learning research. Before that, I spent nearly two years on <strong>SafEye</strong>, building its Flutter app (including native infrared camera control on Android) and the REST API behind its data collection and inference.",
-      "Na FURG, atuo em projetos de pesquisa que exigem software sólido: microsserviços NestJS com agentes de LLM para uma plataforma de educação médica assistida por IA, uma pipeline de visão computacional que transforma vídeos de pesca em dados por espécime e pesquisa em quantum machine learning. Antes disso, passei quase dois anos no <strong>SafEye</strong>, desenvolvendo o app Flutter (com controle nativo da câmera infravermelha no Android) e a REST API de coleta de dados e inferência."
+      "At FURG I work on research projects that need solid software: NestJS microservices with LLM agents for an AI-assisted medical education platform and a computer vision pipeline that turns fishery videos into per-specimen data. Before that, I spent nearly two years on <strong>SafEye</strong>, building its Flutter app (including native infrared camera control on Android) and the REST API behind its data collection and inference.",
+      "Na FURG, atuo em projetos de pesquisa que exigem software sólido: microsserviços NestJS com agentes de LLM para uma plataforma de educação médica assistida por IA e uma pipeline de visão computacional que transforma vídeos de pesca em dados por espécime. Antes disso, passei quase dois anos no <strong>SafEye</strong>, desenvolvendo o app Flutter (com controle nativo da câmera infravermelha no Android) e a REST API de coleta de dados e inferência."
     ),
     l(
       "I care about maintainable architecture: Clean Code, design patterns, and modular systems in which each stage can be evaluated or replaced on its own.",
@@ -460,8 +426,8 @@ export const contact = {
 
 export const sections = {
   experience: { index: "01", title: l("Experience", "Experiência"), lead: l(
-    "Four research roles since 2024, from LLM agents to computer vision and quantum ML, each built as real software.",
-    "Quatro funções de pesquisa desde 2024, de agentes de LLM a visão computacional e quantum ML, todas construídas como software de verdade."
+    "Three research roles since 2024, from LLM agents to computer vision, each built as real software.",
+    "Três funções de pesquisa desde 2024, de agentes de LLM a visão computacional, todas construídas como software de verdade."
   ) },
   projects: { index: "02", title: l("Projects", "Projetos"), lead: l(
     "Shipped apps: one live on Google Play, one built for a real client.",

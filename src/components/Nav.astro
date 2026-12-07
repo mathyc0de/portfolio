@@ -1,7 +1,7 @@
 ---
 import Icon from "./Icon.astro";
 import { person, ui, t, type Lang } from "../data/content";
-import { homeFor } from "../lib/paths";
+import { homeFor, withBase } from "../lib/paths";
 
 interface Props {
   lang: Lang;
@@ -36,7 +36,7 @@ const other: Lang = lang === "en" ? "pt" : "en";
 
     <div class="nav-actions">
       {person.cvUrl && (
-        <a class="btn btn-secondary nav-cv" href={t(person.cvUrl, lang)} target="_blank" rel="noopener">
+        <a class="btn btn-secondary nav-cv" href={withBase(t(person.cvUrl, lang))} target="_blank" rel="noopener">
           {t(ui.nav.cv, lang)}
         </a>
       )}

@@ -2,8 +2,6 @@
 
 **Branch:** `redesign`. Ela não foi mergeada na `main`: o merge publica o site automaticamente, então essa decisão é sua.
 
-> **Push:** se `git log origin/redesign` não existir, o push automático não passou (a verificação de permissões do terminal falhou repetidamente durante a noite). Os commits estão salvos localmente; rode `git push -u origin redesign`.
-
 **Revisão independente:** um agente revisor testou o site em 360/390/820/1440 px, nos temas claro e escuro, em EN e PT, com teclado, leitor de tela e movimento reduzido. Os 9 problemas P0/P1 que ele apontou foram corrigidos no commit `fix: apply design review`.
 
 ## Como ver localmente
@@ -42,33 +40,15 @@ npm run dev   # abre em http://localhost:4321/portfolio/  (PT: /portfolio/pt/)
   - skip link
 - **Prévia de link:** `public/og-en.png` e `public/og-pt.png`, com nome, cargo e foto.
 
-## Pendências: só você pode resolver
+## Pendências
 
-Tudo é editado em `src/data/content.ts`. Os itens marcados como **(oculto)** ficam escondidos até você preencher.
+Já resolvido: e-mail, currículo (`public/cv/matheus-silveira-cv.pdf`), formação, localização e modelo de trabalho, TRL 7, tags (TypeScript, Python/PyTorch, Flask, OpenCV), screenshots do Granosi, remoção do Quantum C3 e limpeza dos arquivos antigos.
 
-1. **E-mail de contato (oculto).** Libera o botão "Enviar e-mail".
-2. **Currículo em PDF (oculto).** Coloque os PDFs em `public/` e preencha `cvUrl`. Isso libera o botão "CV" na navegação e o "Baixar currículo" no hero. **Corrija também o link do portfólio dentro dos currículos** para o endereço com `portfolio` em minúsculo.
-3. **Formação (oculto):** curso, universidade e previsão de conclusão. É a maior lacuna para recrutadores.
-4. **Localização e modelo de trabalho (oculto):** cidade, país, remoto/híbrido.
-5. **Números que fortaleceriam o site:**
-   - instalações e nota do Granosi
-   - mAP/acurácia do pipeline de pesca
-   - tamanho do time do SafEye
-   - mês de início no Quantum C3
-6. **Confirmações:**
-   - "TLR7" é **TRL 7**? Se for, vale citar.
-   - TypeScript no SophIA e Python/PyTorch na pesca estão corretos para virar tags?
-   - "3+ anos de Flutter" ainda vale, ou já são 4+?
-7. **Screenshots reais do Granosi.** Hoje o card usa o ícone do app.
-8. **Headline no LinkedIn e nos currículos.** Alinhe com "Software Engineer · AI/ML".
+O que ainda falta:
 
-A lista completa e comentada está em `plans/content-strategy.md` §9.
+1. **Números** (quando existirem): instalações e nota do Granosi, mAP/acurácia da pipeline de pesca, tamanho do time do SafEye.
+2. **Currículo:** corrija "TLR7" para **TRL 7** no PDF e reenvie o arquivo para `public/cv/`. O PDF ainda cita "AI/ML Engineer" no título; considere alinhar com "Software Engineer · AI/ML".
+3. **Headline do LinkedIn:** alinhe com "Software Engineer · AI/ML".
+4. **Publicar:** faça merge de `redesign` na `main` (o deploy no GitHub Pages é automático).
 
-## Limpeza opcional
-
-Arquivos antigos que não são mais usados pelo build:
-- `assets/content.js`
-- `src/assets/images/safeye.gif` e os SVGs placeholder em `src/assets/images/`
-- `RECOMMENDED_CHANGES.md` (já aplicado)
-
-Não apaguei esses arquivos de forma automática; remova quando quiser.
+Tudo é editado em `src/data/content.ts`.

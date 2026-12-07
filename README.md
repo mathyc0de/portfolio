@@ -18,7 +18,7 @@ Requires Node ≥ 22.
 
 All text lives in **`src/data/content.ts`**. Every string is an `l("English", "Português")` pair.
 
-- **Unlock hidden features:** in `person`, set `email`, `cvUrl` (e.g. `l("/portfolio/cv-en.pdf", "/portfolio/cv-pt.pdf")`, with the PDFs placed in `public/`), `location` and `education`. The matching buttons and lines appear automatically. Until then they stay hidden, never shown as placeholders.
+- **Optional fields:** `person.email`, `cvUrl` (a path under `public/`, e.g. `l("cv/matheus-silveira-cv.pdf")`; the deploy base is added automatically), `location`, `workModel` and `education`. Set any of them to `null` to hide the matching buttons and lines.
 - **Images:** files go in `src/assets/images/` and are optimized at build time (AVIF/WebP). The SafEye demo is `public/media/safeye.mp4`.
 - **Link previews:** `public/og-en.png` and `public/og-pt.png` (1200×630).
 

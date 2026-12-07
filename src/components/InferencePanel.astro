@@ -1,6 +1,6 @@
 ---
 /**
- * Signature element: an embedding point cloud with four tracked clusters
+ * Signature element: an embedding point cloud with three tracked clusters
  * (one per focus area) next to the profile photo framed as a detection.
  * Generated at build time from a seeded PRNG, so the first paint is complete
  * without JS. Motion is CSS only; legend highlighting uses :has().
@@ -38,10 +38,9 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
 const photo = { x: 24, y: 40, w: 176, h: 222 };
 
 const clusterSpec: { id: TrackId; cx: number; cy: number; sx: number; sy: number; n: number; dur: number; ax: number; ay: number }[] = [
-  { id: "T01", cx: 338, cy: 100, sx: 44, sy: 30, n: 22, dur: 19, ax: 7, ay: 5 },
-  { id: "T02", cx: 410, cy: 226, sx: 30, sy: 40, n: 20, dur: 23, ax: -6, ay: 8 },
-  { id: "T03", cx: 282, cy: 318, sx: 46, sy: 26, n: 24, dur: 17, ax: 8, ay: -5 },
-  { id: "T04", cx: 112, cy: 330, sx: 40, sy: 24, n: 18, dur: 21, ax: -7, ay: -6 },
+  { id: "T01", cx: 334, cy: 104, sx: 50, sy: 34, n: 24, dur: 19, ax: 7, ay: 5 },
+  { id: "T02", cx: 414, cy: 240, sx: 32, sy: 44, n: 22, dur: 23, ax: -6, ay: 8 },
+  { id: "T03", cx: 214, cy: 334, sx: 66, sy: 28, n: 28, dur: 17, ax: 8, ay: -5 },
 ];
 
 const clusters = clusterSpec.map((c) => {
@@ -239,8 +238,7 @@ const pct = (v: number, of: number) => `${(v / of) * 100}%`;
   }
   .panel:has([data-legend="T01"]:is(:hover, :focus-visible)) .cluster[data-track="T01"],
   .panel:has([data-legend="T02"]:is(:hover, :focus-visible)) .cluster[data-track="T02"],
-  .panel:has([data-legend="T03"]:is(:hover, :focus-visible)) .cluster[data-track="T03"],
-  .panel:has([data-legend="T04"]:is(:hover, :focus-visible)) .cluster[data-track="T04"] {
+  .panel:has([data-legend="T03"]:is(:hover, :focus-visible)) .cluster[data-track="T03"] {
     opacity: 1;
   }
 
@@ -252,8 +250,8 @@ const pct = (v: number, of: number) => `${(v / of) * 100}%`;
     margin-top: 14px;
   }
   .legend ul {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, max-content));
+    display: flex;
+    flex-wrap: wrap;
     gap: 6px 28px;
     max-width: 100%;
   }
@@ -275,8 +273,7 @@ const pct = (v: number, of: number) => `${(v / of) * 100}%`;
       display: none;
     }
     .legend ul {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px 16px;
+      gap: 4px 18px;
     }
     text {
       font-size: 13px;

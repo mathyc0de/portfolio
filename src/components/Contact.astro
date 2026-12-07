@@ -2,6 +2,7 @@
 import SectionHead from "./SectionHead.astro";
 import Icon from "./Icon.astro";
 import { contact, hero, person, sections, ui, t, type Lang } from "../data/content";
+import { withBase } from "../lib/paths";
 
 interface Props {
   lang: Lang;
@@ -15,7 +16,7 @@ const rows: Row[] = [
     ? [{ icon: "mail" as const, name: t(contact.email, lang), label: person.email, href: `mailto:${person.email}`, external: false }]
     : []),
   ...(person.cvUrl
-    ? [{ icon: "file" as const, name: t(hero.cv, lang), label: "PDF", href: t(person.cvUrl, lang), external: true }]
+    ? [{ icon: "file" as const, name: t(hero.cv, lang), label: "PDF", href: withBase(t(person.cvUrl, lang)), external: true }]
     : []),
   { icon: "linkedin", name: "LinkedIn", label: person.links.linkedin.label, href: person.links.linkedin.href, external: true },
   { icon: "github", name: "GitHub", label: person.links.github.label, href: person.links.github.href, external: true },

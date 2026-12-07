@@ -11,6 +11,7 @@ const facts = [
   ...about.facts,
   ...(person.education ? [{ label: { en: "Education", pt: "Formação" }, value: person.education }] : []),
   ...(person.location ? [{ label: { en: "Based in", pt: "Localização" }, value: person.location }] : []),
+  ...(person.workModel ? [{ label: { en: "Work model", pt: "Modelo de trabalho" }, value: person.workModel }] : []),
 ];
 ---
 

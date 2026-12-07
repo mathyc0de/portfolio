@@ -15,7 +15,6 @@
   --accent: #4fe3c1;
   --accent-contrast: #04140f;
   --secondary: #ffb547;
-  --tertiary: #a99bff;
   --t03: #6cb6ff;
   --grid: rgb(255 255 255 / 0.035);
   --shadow: none;
@@ -23,7 +22,6 @@
 
   --t01: var(--accent);
   --t02: var(--secondary);
-  --t04: var(--tertiary);
 
   --font-sans: "Geist Variable", "Geist Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono Variable", "Geist Mono Fallback", ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -57,7 +55,6 @@
   --accent: #0a7461;
   --accent-contrast: #ffffff;
   --secondary: #9a5300;
-  --tertiary: #5b4bd6;
   --t03: #1f5fad;
   --grid: rgb(14 17 22 / 0.05);
   --shadow: 0 1px 2px rgb(14 17 22 / 0.06);
@@ -344,9 +341,6 @@ p {
 }
 [data-track="T03"] {
   --tc: var(--t03);
-}
-[data-track="T04"] {
-  --tc: var(--t04);
 }
 
 /* ---------- buttons ---------- */

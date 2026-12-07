@@ -2,6 +2,7 @@
 import Icon from "./Icon.astro";
 import InferencePanel from "./InferencePanel.astro";
 import { hero, person, ui, t, type Lang } from "../data/content";
+import { withBase } from "../lib/paths";
 
 interface Props {
   lang: Lang;
@@ -31,7 +32,7 @@ const { lang } = Astro.props;
         </a>
         {
           person.cvUrl ? (
-            <a class="btn btn-secondary" href={t(person.cvUrl, lang)} target="_blank" rel="noopener">
+            <a class="btn btn-secondary" href={withBase(t(person.cvUrl, lang))} target="_blank" rel="noopener">
               <Icon name="file" />
               {t(hero.cv, lang)}
             </a>
@@ -63,8 +64,10 @@ const { lang } = Astro.props;
         </ul>
         <p class="availability">
           <span class="pulse" aria-hidden="true"></span>
-          {t(hero.availability, lang)}
-          {person.location && <span class="muted"> · {t(person.location, lang)}</span>}
+          <span>
+            {t(hero.availability, lang)}
+            {person.workModel && <span class="muted"> · {t(person.workModel, lang)}</span>}
+          </span>
         </p>
       </div>
     </div>
@@ -193,7 +196,7 @@ const { lang } = Astro.props;
   }
   .availability {
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     gap: 10px;
     font-size: 0.875rem;
     color: var(--text);
@@ -204,6 +207,8 @@ const { lang } = Astro.props;
     height: 8px;
     border-radius: 50%;
     background: var(--accent);
+    flex: none;
+    transform: translateY(-1px);
   }
   .pulse::after {
     content: "";
