@@ -31,7 +31,6 @@ export const person = {
   name: "Matheus Pimenta Silveira",
   firstName: "Matheus",
   lastName: "Pimenta Silveira",
-  monogram: "MPS",
   email: "matheuspsilveira0@gmail.com" as string | null,
   /** Path under public/; prefixed with the deploy base at render time. */
   cvUrl: l("cv/matheus-silveira-cv.pdf") as L | null,

@@ -20,8 +20,9 @@ const other: Lang = lang === "en" ? "pt" : "en";
 <header class="nav" data-nav>
   <div class="container nav-inner">
     <a class="brand" href="#top" aria-label={person.name}>
-      <span class="brand-mark" aria-hidden="true">{person.monogram}</span>
-      <span class="brand-name">{person.name}</span>
+      <span class="brand-name" aria-hidden="true">
+        {person.firstName}<span class="brand-middle"> Pimenta</span><span class="brand-last"> Silveira</span>
+      </span>
     </a>
 
     <nav class="nav-links" aria-label={t(ui.nav.primary, lang)} id="nav-menu" data-menu>
@@ -104,21 +105,9 @@ const other: Lang = lang === "en" ? "pt" : "en";
     letter-spacing: -0.01em;
     margin-right: auto;
   }
-  .brand-mark {
-    display: inline-grid;
-    place-items: center;
-    height: 30px;
-    padding: 0 8px;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    color: var(--accent);
-    border: 1.5px solid var(--accent);
-    border-radius: var(--radius);
-  }
   .brand-name {
-    font-size: 0.9375rem;
+    font-size: 1rem;
+    white-space: nowrap;
   }
   .nav-links ul {
     display: flex;
@@ -239,7 +228,7 @@ const other: Lang = lang === "en" ? "pt" : "en";
   }
 
   @media (max-width: 1080px) {
-    .brand-name {
+    .brand-middle {
       display: none;
     }
   }
@@ -288,9 +277,19 @@ const other: Lang = lang === "en" ? "pt" : "en";
       color: var(--accent);
     }
   }
+  @media (max-width: 560px) {
+    .nav-cv {
+      display: none;
+    }
+  }
   @media (max-width: 420px) {
     .nav-actions {
       gap: 6px;
+    }
+  }
+  @media (max-width: 350px) {
+    .brand-last {
+      display: none;
     }
   }
 </style>
