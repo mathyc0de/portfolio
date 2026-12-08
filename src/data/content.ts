@@ -141,6 +141,9 @@ export const hero = {
 
 export type FlowStage = { name: L; tool?: L };
 
+/** Converging architecture: two services side by side, both calling one gateway (a V). */
+export type Arch = { services: [FlowStage, FlowStage]; gateway: FlowStage };
+
 export type Experience = {
   id: string;
   role: L;
@@ -157,6 +160,8 @@ export type Experience = {
   pipeline?: L[];
   /** Structured stages for the flow strip: stage name plus the tool that runs it. */
   flow?: FlowStage[];
+  /** Converging architecture diagram, used instead of `flow` when the system isn't linear. */
+  arch?: Arch;
   media?: { video: string; poster: "safeye"; alt: L };
 };
 
@@ -176,28 +181,20 @@ export const experience: Experience[] = [
     ),
     bullets: [
       l(
-        "Build NestJS microservices that integrate LLM agents through an LLM gateway, with distinct Student and Professor user types.",
-        "Desenvolvo microsserviços em NestJS que integram agentes de LLM por meio de um LLM gateway, com perfis distintos de Estudante e Professor."
+        "Build NestJS microservices with one service per user type (Professor and Student); both call a dedicated LLM gateway microservice that integrates the LLM agents.",
+        "Desenvolvo microsserviços em NestJS, um para cada perfil de usuário (Professor e Estudante); os dois chamam um microsserviço de LLM gateway que integra os agentes de LLM."
       ),
       l(
-        "Route agent access through OpenRouter, so each user type calls the agents for case generation and resolution feedback.",
-        "Conecto o acesso aos agentes via OpenRouter, para que cada perfil chame os agentes de geração de casos e de feedback de resolução."
+        "The gateway routes model access through OpenRouter, serving case generation for professors and resolution feedback for students.",
+        "O gateway faz o acesso aos modelos via OpenRouter, atendendo a geração de casos dos professores e o feedback de resolução dos estudantes."
       ),
       l("Persist platform data in MongoDB.", "Persisto os dados da plataforma em MongoDB."),
     ],
     tags: ["TypeScript", "NestJS", "LLM Agents", "LLM Gateway", "OpenRouter", "MongoDB", "Microservices"],
-    pipeline: [
-      l("Professor"),
-      l("Case-generation agent", "Agente de geração de casos"),
-      l("Student", "Estudante"),
-      l("Feedback agent", "Agente de feedback"),
-    ],
-    flow: [
-      { name: l("Users", "Usuários"), tool: l("Professor · Student", "Professor · Estudante") },
-      { name: l("Microservices", "Microsserviços"), tool: l("NestJS") },
-      { name: l("LLM gateway"), tool: l("OpenRouter") },
-      { name: l("LLM agents", "Agentes de LLM"), tool: l("Cases · feedback", "Casos · feedback") },
-    ],
+    arch: {
+      services: [{ name: l("Professor service", "Serviço do professor") }, { name: l("Student service", "Serviço do estudante") }],
+      gateway: { name: l("LLM gateway") },
+    },
   },
   {
     id: "exp-fishery",

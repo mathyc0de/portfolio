@@ -1,0 +1,208 @@
+---
+/**
+ * Architecture diagram for a system that converges: two services side by
+ * side, both calling one shared gateway, drawn as a V.
+ * Shares the Flow strip's look and its player: while this is the diagram
+ * nearest the viewport centre, a request runs down each arm in turn.
+ */
+import { t, type Arch, type Lang } from "../data/content";
+
+interface Props {
+  arch: Arch;
+  lang: Lang;
+  label: string;
+}
+const { arch, lang, label } = Astro.props;
+
+/* The V, in a 200×96 box spanning the two service centres: each arm leaves
+   its service straight down and eases into the gateway from straight above. */
+const ARMS = ["M0 0 C0 56 100 40 100 96", "M200 0 C200 56 100 40 100 96"];
+---
+
+<figure class="arch" data-flow>
+  <div class="arch-grid" aria-hidden="true">
+    {arch.services.map((s, i) => (
+      <p class="arch-box arch-svc" style={`--lane:${i}`}>
+        <span class="arch-name">{t(s.name, lang)}</span>
+        {s.tool && <span class="arch-tool">{t(s.tool, lang)}</span>}
+      </p>
+    ))}
+    <svg class="arch-v" viewBox="0 0 200 96">
+      {ARMS.map((d, i) => (
+        <g style={`--lane:${i}`}>
+          <path class="arch-arm" d={d} />
+          <path class="arch-packet" d={d} pathLength="100" />
+          <circle class="arch-port arch-port-out" cx={i === 0 ? 0 : 200} cy="0" r="4.5" />
+        </g>
+      ))}
+      <circle class="arch-port arch-port-in" cx="100" cy="96" r="5" />
+    </svg>
+    <p class="arch-box arch-gw">
+      <span class="arch-name">{t(arch.gateway.name, lang)}</span>
+      {arch.gateway.tool && <span class="arch-tool">{t(arch.gateway.tool, lang)}</span>}
+    </p>
+  </div>
+  <figcaption class="sr-only">{label}</figcaption>
+</figure>
+
+<style>
+  .arch {
+    --g: 12px;
+    --dur: 5s;
+    margin: 0;
+  }
+  .arch-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--g);
+  }
+
+  /* Boxes: the two services on one row (shared height), the gateway below. */
+  .arch-box {
+    --box-border: var(--border);
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 2px;
+    padding: 8px 10px;
+    text-align: center;
+    background: var(--surface-2);
+    border: 1px solid var(--box-border);
+    border-radius: var(--r-chip);
+  }
+  .arch-svc {
+    grid-row: 1;
+    grid-column: calc(var(--lane) + 1);
+  }
+  .arch-gw {
+    --box-border: color-mix(in srgb, var(--accent) 45%, var(--border));
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc((100% - var(--g)) / 2);
+    background: var(--accent-soft);
+  }
+  .arch-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--text);
+  }
+  .arch-tool {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.35;
+    color: var(--muted);
+  }
+
+  /* The V: spans from the centre of one service to the centre of the other
+     and scales uniformly, so the ports stay round. */
+  .arch-v {
+    grid-column: 1 / -1;
+    display: block;
+    width: calc(100% - (100% - var(--g)) / 2);
+    height: auto;
+    margin-inline: auto;
+    overflow: visible;
+  }
+  .arch-arm {
+    fill: none;
+    stroke: var(--border-strong);
+    stroke-width: 2;
+    stroke-dasharray: 0 6;
+    stroke-linecap: round;
+  }
+  /* A short pimenta segment that travels the arm while playing. */
+  .arch-packet {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 16 200;
+    stroke-dashoffset: 16;
+    filter: drop-shadow(0 0 3px var(--accent));
+  }
+  .arch-port {
+    fill: var(--surface);
+    stroke: var(--border-strong);
+    stroke-width: 2;
+  }
+
+  /* Playing: a request leaves the Professor service, runs down its arm into
+     the gateway, then the same for the Student service. Services, out-ports
+     and packets run once per cycle; the gateway and its in-port twice. */
+  .arch-svc,
+  .arch-port-out {
+    --d: calc(var(--lane) * 0.5 * var(--dur));
+  }
+  .arch-packet {
+    --d: calc(var(--lane) * 0.5 * var(--dur) + 0.05 * var(--dur));
+  }
+  .arch-gw,
+  .arch-port-in {
+    --d: calc(0.26 * var(--dur));
+  }
+  .arch[data-playing] .arch-svc {
+    animation: arch-box var(--dur) linear var(--d) infinite;
+  }
+  .arch[data-playing] .arch-svc .arch-name {
+    animation: arch-text var(--dur) linear var(--d) infinite;
+  }
+  .arch[data-playing] .arch-port-out {
+    animation: arch-port var(--dur) linear var(--d) infinite;
+  }
+  .arch[data-playing] .arch-packet {
+    animation: arch-packet var(--dur) ease-in-out var(--d) infinite;
+  }
+  .arch[data-playing] .arch-gw {
+    animation: arch-box-twice var(--dur) linear var(--d) infinite;
+  }
+  .arch[data-playing] .arch-gw .arch-name {
+    animation: arch-text-twice var(--dur) linear var(--d) infinite;
+  }
+  .arch[data-playing] .arch-port-in {
+    animation: arch-port-twice var(--dur) linear var(--d) infinite;
+  }
+
+  @keyframes arch-box {
+    0%, 10% { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    18%, 100% { border-color: var(--box-border); box-shadow: none; }
+  }
+  @keyframes arch-text {
+    0%, 10% { color: var(--accent); }
+    18%, 100% { color: var(--text); }
+  }
+  @keyframes arch-port {
+    0%, 10% { fill: var(--accent); stroke: var(--accent); }
+    18%, 100% { fill: var(--surface); stroke: var(--border-strong); }
+  }
+  @keyframes arch-port-twice {
+    0%, 10%, 50%, 60% { fill: var(--accent); stroke: var(--accent); }
+    18%, 42%, 68%, 100% { fill: var(--surface); stroke: var(--border-strong); }
+  }
+  /* pathLength is 100: the 16-long dash enters at the top, leaves at the bottom. */
+  @keyframes arch-packet {
+    0% { stroke-dashoffset: 16; }
+    24%, 100% { stroke-dashoffset: -100; }
+  }
+  @keyframes arch-box-twice {
+    0%, 10%, 50%, 60% { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    18%, 42%, 68%, 100% { border-color: var(--box-border); box-shadow: none; }
+  }
+  @keyframes arch-text-twice {
+    0%, 10%, 50%, 60% { color: var(--accent); }
+    18%, 42%, 68%, 100% { color: var(--text); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .arch[data-playing] :is(.arch-box, .arch-name, .arch-port) {
+      animation: none;
+    }
+    .arch-packet {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import "../lib/flow-player";
+</script>

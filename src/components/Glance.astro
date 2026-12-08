@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import granosiShots from "../assets/images/granosi-screens.png";
+import Arch from "./Arch.astro";
 import Flow from "./Flow.astro";
 import Icon from "./Icon.astro";
 import { experience, glance, person, projects, ui, t, type Lang } from "../data/content";
@@ -15,6 +16,10 @@ const sophia = experience.find((e) => e.id === "exp-sophia")!;
 const granosi = projects.find((p) => p.id === "project-granosi")!;
 const contrib = await getContributions(glance.github.user);
 const numberFmt = new Intl.NumberFormat(lang === "en" ? "en-US" : "pt-BR");
+const archLabel =
+  lang === "en"
+    ? "SophIA architecture: Professor and Student each have their own NestJS microservice; both call the LLM gateway microservice."
+    : "Arquitetura do SophIA: Professor e Estudante têm cada um o seu microsserviço NestJS; os dois chamam o microsserviço de LLM gateway.";
 const pipelineLabel = (name: string, stages: number) =>
   lang === "en" ? `${name} pipeline, ${stages} stages in order` : `Pipeline do ${name}, ${stages} etapas em ordem`;
 ---
@@ -69,7 +74,7 @@ const pipelineLabel = (name: string, stages: number) =>
           <p class="cell-text">{t(glance.sophia.caption, lang)}</p>
         </div>
         <div class="cell-flow">
-          <Flow stages={sophia.flow!} lang={lang} label={pipelineLabel("SophIA", sophia.flow!.length)} />
+          <Arch arch={sophia.arch!} lang={lang} label={archLabel} />
         </div>
         <Icon name="arrow-down" class="icon cell-arrow" />
       </article>
