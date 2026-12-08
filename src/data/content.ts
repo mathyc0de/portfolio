@@ -307,8 +307,8 @@ export const projects: Project[] = [
     stack: ["Flutter", "Riverpod", "Google Cloud", "Cloud Functions", "Prompt Engineering", "RAG & Embeddings", "l10n"],
     image: "granosi",
     imageAlt: l(
-      "Two Granosi screens: a guided writing exercise with AI grammar evaluation, and a gallery of AI conversation partners",
-      "Duas telas do Granosi: um exercício de escrita guiada com avaliação gramatical por IA e uma galeria de parceiros de conversa com IA"
+      "Two Granosi screens: a chat with the AI assistant Sophia that fixes grammar as you write, and a practice text graded 5/10 by AI with the corrected version and notes",
+      "Duas telas do Granosi: uma conversa com a assistente de IA Sophia, que corrige a gramática enquanto você escreve, e um texto de prática avaliado com nota 5/10 pela IA, com a versão corrigida e observações"
     ),
     cta: {
       label: l("Get it on Google Play", "Baixar na Google Play"),

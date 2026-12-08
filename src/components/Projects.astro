@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
-import granosi from "../assets/images/granosi-screens.png";
+import granosiReview from "../assets/images/granosi-review.png";
+import granosiChat from "../assets/images/granosi-chat.png";
 import market from "../assets/images/market.png";
 import SectionHead from "./SectionHead.astro";
 import Icon from "./Icon.astro";
@@ -23,13 +24,14 @@ const s = sections.projects;
           <article class:list={["product reveal", { flip: i % 2 === 1 }]} id={p.id} aria-labelledby={`${p.id}-h`}>
             <div class:list={["media dot-grid", `media-${p.image}`]}>
               {p.image === "granosi" ? (
-                <Image
-                  src={granosi}
-                  alt={t(p.imageAlt, lang)}
-                  widths={[400, 600, 800, 1000]}
-                  sizes="(max-width: 860px) 88vw, 560px"
-                  class="shot-granosi"
-                />
+                <div role="img" aria-label={t(p.imageAlt, lang)} class="pair">
+                  <div class="phone phone-back">
+                    <Image src={granosiChat} alt="" widths={[240, 360, 480]} sizes="(max-width: 860px) 34vw, 220px" class="phone-screen" />
+                  </div>
+                  <div class="phone phone-front">
+                    <Image src={granosiReview} alt="" widths={[240, 360, 480]} sizes="(max-width: 860px) 34vw, 220px" class="phone-screen" />
+                  </div>
+                </div>
               ) : (
                 <>
                   <div class="phone">
@@ -124,30 +126,37 @@ const s = sections.projects;
     grid-row: 1;
   }
 
-  /* Granosi: real screenshots on the app's own deep-teal surface */
-  .media-granosi {
-    background-color: #06191c;
-    border-color: #123033;
-    --dot: rgb(255 255 255 / 0.07);
-  }
+  /* Granosi: two real screens in CSS phone frames on the site's own
+     surface: the AI chat behind, the graded practice in front. */
   .media-granosi::before {
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(55% 50% at 50% 40%, rgb(29 233 200 / 0.22), transparent 70%);
+    background: radial-gradient(55% 60% at 50% 50%, var(--accent-soft), transparent 70%);
   }
-  .media :global(.shot-granosi) {
+  .pair {
     position: absolute;
-    left: 50%;
-    top: 9%;
-    width: 74%;
-    height: auto;
-    transform: translateX(-50%);
-    border-radius: 16px 16px 0 0;
-    transition: transform 320ms var(--ease-out);
+    inset: 0;
   }
-  .product:hover :global(.shot-granosi) {
-    transform: translateX(-50%) translateY(-6px) scale(1.02);
+  .media-granosi .phone {
+    height: 84%;
+  }
+  .phone-back {
+    left: 36%;
+    top: 47%;
+    transform: translate(-50%, -50%) rotate(-6deg);
+  }
+  .phone-front {
+    z-index: 1;
+    left: 64%;
+    top: 53%;
+    transform: translate(-50%, -50%) rotate(4deg);
+  }
+  .product:hover .phone-back {
+    transform: translate(-54%, -51%) rotate(-7deg);
+  }
+  .product:hover .phone-front {
+    transform: translate(-46%, -55%) rotate(3deg);
   }
 
   /* Market Invoices: the full screen in a CSS phone frame, plus a
@@ -158,11 +167,9 @@ const s = sections.projects;
     inset: 0;
     background: radial-gradient(50% 55% at 62% 50%, var(--accent-soft), transparent 70%);
   }
+  /* Shared CSS phone frame; each media block positions its own phones. */
   .phone {
     position: absolute;
-    left: 63%;
-    top: 50%;
-    height: 88%;
     aspect-ratio: 1080 / 2400;
     box-sizing: content-box;
     padding: 6px;
@@ -171,8 +178,13 @@ const s = sections.projects;
     box-shadow:
       0 0 0 1px rgb(255 255 255 / 0.1),
       0 30px 60px -24px rgb(27 24 21 / 0.6);
-    transform: translate(-50%, -50%) rotate(-4deg);
     transition: transform 320ms var(--ease-out);
+  }
+  .media-market .phone {
+    left: 63%;
+    top: 50%;
+    height: 88%;
+    transform: translate(-50%, -50%) rotate(-4deg);
   }
   .phone :global(.phone-screen) {
     width: 100%;
@@ -180,7 +192,7 @@ const s = sections.projects;
     object-fit: cover;
     border-radius: 20px;
   }
-  .product:hover .phone {
+  .product:hover .media-market .phone {
     transform: translate(-50%, -52%) rotate(-2deg);
   }
   .zoom {
@@ -277,9 +289,6 @@ const s = sections.projects;
   @media (max-width: 520px) {
     .cta {
       align-self: stretch;
-    }
-    .media :global(.shot-granosi) {
-      width: 86%;
     }
     .zoom {
       left: 4%;

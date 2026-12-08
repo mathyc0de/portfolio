@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
-import granosiShots from "../assets/images/granosi-screens.png";
+import granosiReview from "../assets/images/granosi-review.png";
+import granosiChat from "../assets/images/granosi-chat.png";
 import Arch from "./Arch.astro";
 import Flow from "./Flow.astro";
 import Icon from "./Icon.astro";
@@ -40,7 +41,12 @@ const pipelineLabel = (name: string, stages: number) =>
           <p class="cell-text">{t(granosi.tagline, lang)}</p>
         </div>
         <div class="granosi-media dot-grid" aria-hidden="true">
-          <Image src={granosiShots} alt="" widths={[400, 600, 800]} sizes="(max-width: 640px) 90vw, 440px" class="granosi-img" loading="eager" />
+          <div class="mini-phone mini-back">
+            <Image src={granosiChat} alt="" widths={[200, 320, 440]} sizes="(max-width: 640px) 40vw, 200px" class="mini-screen" loading="eager" />
+          </div>
+          <div class="mini-phone mini-front">
+            <Image src={granosiReview} alt="" widths={[200, 320, 440]} sizes="(max-width: 640px) 40vw, 200px" class="mini-screen" loading="eager" />
+          </div>
         </div>
         <Icon name="arrow-down" class="icon cell-arrow" />
       </article>
@@ -237,35 +243,59 @@ const pipelineLabel = (name: string, stages: number) =>
     height: 7px;
   }
 
-  /* Granosi: real store screenshots rising from the bottom edge */
+  /* Granosi: two real screens in CSS phone frames rising from the bottom
+     edge, on the site's own surface with a soft pimenta glow. */
   .granosi-media {
     position: relative;
     flex: 1;
-    min-height: 260px;
+    min-height: 500px;
     margin-inline: calc(-1 * clamp(20px, 2.4vw, 28px));
-    background-color: #06191c;
+    background-color: var(--surface-2);
     border-top: 1px solid var(--border);
     overflow: hidden;
-    --dot: rgb(255 255 255 / 0.07);
   }
   .granosi-media::before {
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(60% 55% at 50% 35%, rgb(29 233 200 / 0.2), transparent 70%);
+    background: radial-gradient(60% 55% at 50% 45%, var(--accent-soft), transparent 70%);
   }
-  .granosi-media :global(.granosi-img) {
+  .mini-phone {
     position: absolute;
-    left: 50%;
     top: 28px;
-    width: min(86%, 420px);
-    height: auto;
-    transform: translateX(-50%);
-    border-radius: 14px 14px 0 0;
+    width: min(40%, 200px);
+    aspect-ratio: 1080 / 2424;
+    box-sizing: content-box;
+    padding: 5px;
+    background: #141210;
+    border-radius: 22px;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.1),
+      0 24px 48px -20px rgb(27 24 21 / 0.6);
     transition: transform 320ms var(--ease-out);
   }
-  .cell:hover .granosi-media :global(.granosi-img) {
-    transform: translateX(-50%) translateY(-6px) scale(1.02);
+  .mini-phone :global(.mini-screen) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 17px;
+  }
+  .mini-back {
+    left: 50%;
+    transform: translateX(-92%) rotate(-5deg);
+  }
+  .mini-front {
+    z-index: 1;
+    top: 48px;
+    left: 50%;
+    transform: translateX(-8%) rotate(4deg);
+  }
+  .cell:hover .mini-back {
+    transform: translateX(-96%) translateY(-6px) rotate(-6deg);
+  }
+  .cell:hover .mini-front {
+    transform: translateX(-4%) translateY(-8px) rotate(3deg);
   }
 
   /* GitHub contribution calendar: newest week on the right, older weeks
