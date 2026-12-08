@@ -3,7 +3,8 @@ import { Image } from "astro:assets";
 import granosiShots from "../assets/images/granosi-screens.png";
 import Flow from "./Flow.astro";
 import Icon from "./Icon.astro";
-import { experience, glance, projects, ui, t, type Lang } from "../data/content";
+import { experience, glance, person, projects, ui, t, type Lang } from "../data/content";
+import { getContributions } from "../lib/github";
 
 interface Props {
   lang: Lang;
@@ -12,6 +13,8 @@ const { lang } = Astro.props;
 const fishery = experience.find((e) => e.id === "exp-fishery")!;
 const sophia = experience.find((e) => e.id === "exp-sophia")!;
 const granosi = projects.find((p) => p.id === "project-granosi")!;
+const contrib = await getContributions(glance.github.user);
+const numberFmt = new Intl.NumberFormat(lang === "en" ? "en-US" : "pt-BR");
 const pipelineLabel = (name: string, stages: number) =>
   lang === "en" ? `${name} pipeline, ${stages} stages in order` : `Pipeline do ${name}, ${stages} etapas em ordem`;
 ---
@@ -71,17 +74,43 @@ const pipelineLabel = (name: string, stages: number) =>
         <Icon name="arrow-down" class="icon cell-arrow" />
       </article>
 
-      <article class="cell cell-stats reveal" style="--i:3" aria-labelledby="stats-title">
-        <h3 class="meta" id="stats-title">{t(glance.stats.title, lang)}</h3>
-        <ul class="stats" role="list">
-          {glance.stats.items.map((s) => (
-            <li class="stat">
-              <span class="stat-value">{s.value}</span>
-              <span class="stat-label">{t(s.label, lang)}</span>
-            </li>
-          ))}
-        </ul>
-      </article>
+      {contrib ? (
+        <article class="cell cell-side cell-github reveal" style="--i:3">
+          <div class="gh-head">
+            <h3 class="meta">
+              <a href={person.links.github.href} class="stretch" target="_blank" rel="noopener noreferrer">
+                {t(glance.github.title, lang)}
+                <span class="sr-only"> {t(ui.newTab, lang)}</span>
+              </a>
+            </h3>
+          </div>
+          <p class="gh-total">
+            <span class="stat-value">{numberFmt.format(contrib.total)}</span>
+            <span class="stat-label">{t(glance.github.total, lang)}</span>
+          </p>
+          <div class="gh-grid" role="img" aria-label={glance.github.grid(contrib.total, lang)}>
+            {[...contrib.weeks].reverse().map((week) => (
+              <span class="gh-week">
+                {week.map((d) => <span class="gh-day" data-l={d.level} />)}
+              </span>
+            ))}
+          </div>
+          <p class="gh-user" aria-hidden="true">@{glance.github.user}</p>
+          <Icon name="arrow-up-right" class="icon cell-arrow" />
+        </article>
+      ) : (
+        <article class="cell cell-side cell-stats reveal" style="--i:3" aria-labelledby="stats-title">
+          <h3 class="meta" id="stats-title">{t(glance.stats.title, lang)}</h3>
+          <ul class="stats" role="list">
+            {glance.stats.items.map((s) => (
+              <li class="stat">
+                <span class="stat-value">{s.value}</span>
+                <span class="stat-label">{t(s.label, lang)}</span>
+              </li>
+            ))}
+          </ul>
+        </article>
+      )}
     </div>
   </div>
 </section>
@@ -133,7 +162,7 @@ const pipelineLabel = (name: string, stages: number) =>
   .cell-sophia {
     grid-column: 6 / span 4;
   }
-  .cell-stats {
+  .cell-side {
     grid-column: 10 / span 3;
   }
 
@@ -234,7 +263,53 @@ const pipelineLabel = (name: string, stages: number) =>
     transform: translateX(-50%) translateY(-6px) scale(1.02);
   }
 
-  /* Stats */
+  /* GitHub contribution calendar: newest week on the right, older weeks
+     clipped on the left, so it shows as many weeks as the cell fits. */
+  .cell-github {
+    gap: 14px;
+  }
+  .gh-total {
+    display: grid;
+    gap: 4px;
+  }
+  .gh-grid {
+    --sq: 10px;
+    display: flex;
+    flex-direction: row-reverse;
+    /* Weeks that don't fully fit wrap onto a hidden second line, so no
+       half-clipped column shows at the left edge. */
+    flex-wrap: wrap;
+    gap: 3px;
+    height: calc(7 * var(--sq) + 6 * 3px);
+    margin-top: auto;
+    overflow: hidden;
+  }
+  .gh-week {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .gh-day {
+    width: var(--sq);
+    height: var(--sq);
+    border-radius: 2px;
+    background: var(--surface-2);
+  }
+  .gh-day[data-l="1"] { background: color-mix(in srgb, var(--accent) 32%, var(--surface-2)); }
+  .gh-day[data-l="2"] { background: color-mix(in srgb, var(--accent) 55%, var(--surface-2)); }
+  .gh-day[data-l="3"] { background: color-mix(in srgb, var(--accent) 78%, var(--surface-2)); }
+  .gh-day[data-l="4"] { background: var(--accent); }
+  .gh-user {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .cell-github:hover .gh-user {
+    color: var(--accent);
+  }
+
+  /* Stats (fallback) */
   .cell-stats {
     gap: 16px;
   }
@@ -284,7 +359,7 @@ const pipelineLabel = (name: string, stages: number) =>
       grid-column: 2;
       grid-row: 2;
     }
-    .cell-stats {
+    .cell-side {
       grid-column: 2;
       grid-row: 3;
     }
@@ -298,7 +373,7 @@ const pipelineLabel = (name: string, stages: number) =>
     .cell-granosi,
     .cell-fishery,
     .cell-sophia,
-    .cell-stats {
+    .cell-side {
       grid-column: 1;
       grid-row: auto;
     }

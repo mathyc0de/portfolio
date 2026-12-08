@@ -486,6 +486,16 @@ export const glance = {
     title: l("Granosi"),
     href: "#project-granosi",
   },
+  github: {
+    title: l("On GitHub", "No GitHub"),
+    user: "mathyc0de",
+    total: l("contributions in the last year", "contribuições no último ano"),
+    grid: (n: number, lang: Lang) =>
+      lang === "en"
+        ? `GitHub contribution calendar: ${n} contributions in the last year`
+        : `Calendário de contribuições do GitHub: ${n} contribuições no último ano`,
+  },
+  /** Fallback when the GitHub calendar can't be fetched at build time. */
   stats: {
     title: l("In numbers", "Em números"),
     items: [
