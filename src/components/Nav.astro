@@ -21,8 +21,7 @@ const cvHref = person.cvUrl ? withBase(t(person.cvUrl, lang)) : null;
 <header class="nav" data-nav>
   <div class="container nav-inner">
     <a class="brand" href="#top">
-      <span class="wordmark" aria-hidden="true">mps</span><span class="brand-dot" aria-hidden="true"></span>
-      <span class="sr-only">{person.name}</span>
+      <span class="wordmark">{person.firstName} <span class="wordmark-last">Silveira</span></span><span class="brand-dot" aria-hidden="true"></span>
     </a>
 
     <nav class="nav-links" aria-label={t(ui.nav.primary, lang)} id="nav-menu" data-menu>
@@ -127,10 +126,11 @@ const cvHref = person.cvUrl ? withBase(t(person.cvUrl, lang)) : null;
   }
   .wordmark {
     font-family: var(--font-display);
-    font-size: 1.5rem;
+    font-size: 1.25rem;
     font-weight: 700;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.03em;
     line-height: 1;
+    white-space: nowrap;
   }
   .brand-dot {
     width: 7px;
@@ -141,6 +141,16 @@ const cvHref = person.cvUrl ? withBase(t(person.cvUrl, lang)) : null;
   }
   .brand:hover .brand-dot {
     transform: scale(1.4);
+  }
+  @media (max-width: 400px) {
+    .wordmark {
+      font-size: 1.0625rem;
+    }
+  }
+  @media (max-width: 350px) {
+    .wordmark-last {
+      display: none;
+    }
   }
 
   .nav-links ul {
@@ -355,6 +365,9 @@ const cvHref = person.cvUrl ? withBase(t(person.cvUrl, lang)) : null;
   @media (max-width: 380px) {
     .nav-actions {
       gap: 6px;
+    }
+    .nav-inner {
+      gap: 12px;
     }
   }
 </style>
