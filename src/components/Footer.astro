@@ -12,7 +12,6 @@ const year = new Date().getFullYear();
 <footer class="footer">
   <div class="container inner">
     <p class="copy">
-      <span class="mark" aria-hidden="true">mps<span class="dot"></span></span>
       © {year} {person.name}
     </p>
     <p class="built">{t(ui.builtWith, lang)}</p>
@@ -41,21 +40,6 @@ const year = new Date().getFullYear();
     display: inline-flex;
     align-items: baseline;
     gap: 12px;
-  }
-  .mark {
-    font-family: var(--font-display);
-    font-size: 1.125rem;
-    font-weight: 700;
-    letter-spacing: -0.04em;
-    color: var(--text);
-  }
-  .dot {
-    display: inline-block;
-    width: 5px;
-    height: 5px;
-    margin-left: 2px;
-    border-radius: 50%;
-    background: var(--accent);
   }
   .top {
     display: inline-flex;
